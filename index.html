@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="about:invalid#zPythonSafez" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -1863,9 +1863,9 @@
     </div>
   </div>
 
-  <!-- Google Sign-In & Config Modal -->
+  <!-- Google Sign-In Modal -->
   <div class="modal-backdrop" id="googleAuthModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="googleAuthModalTitle">
-    <div class="modal">
+    <div class="modal" style="max-width:400px;">
       <div class="modal-header">
         <h2 id="googleAuthModalTitle">เข้าสู่ระบบด้วย Google</h2>
         <button type="button" class="icon-close" data-close="googleAuthModalBackdrop" aria-label="ปิดหน้าต่าง">
@@ -1874,40 +1874,10 @@
       </div>
       <div class="modal-body">
         <div id="googleSignInMount" class="google-signin-mount">
-          <p id="googleSignInPromptText" style="margin:0; font-size:14px; color:var(--ink-secondary);">กดปุ่มด้านล่างเพื่อเข้าสู่ระบบด้วยบัญชี Google ของคุณ</p>
           <div id="gsiButtonContainer"></div>
+          <p id="googleSignInPromptText" style="margin:0; font-size:13.5px; color:var(--muted);"></p>
         </div>
-
         <div id="googleAuthStatus" class="inline-status"></div>
-
-        <div class="info-box">
-          <h3>ตั้งค่า Google OAuth Client ID (สำหรับใช้งานจริงบน Vercel / โฮสต์ของคุณ)</h3>
-          <div class="field">
-            <label for="inputGoogleClientId">Google OAuth 2.0 Client ID (Web application)</label>
-            <input type="text" id="inputGoogleClientId" placeholder="เช่น 1234567890-abcdefg.apps.googleusercontent.com" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="inputAdminEmails">อีเมลผู้ดูแลระบบ (ไม่บังคับ — คั่นด้วยเครื่องหมายจุลภาค)</label>
-            <input type="text" id="inputAdminEmails" placeholder="เช่น yourname@gmail.com, team@gmail.com" autocomplete="off">
-            <span class="field-hint">หากกำหนดอีเมลไว้ จะอนุญาตให้เฉพาะบัญชี Google เหล่านี้เข้าสู่โหมด "จัดการ" ได้</span>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnSaveGoogleAuth">บันทึกการตั้งค่า &amp; แสดงปุ่ม Google</button>
-          </div>
-        </div>
-
-        <div class="info-box">
-          <h3>วิธีรับ Google OAuth Client ID ฟรี (3 นาที)</h3>
-          <ol>
-            <li>เข้า <strong>Google Cloud Console</strong> เลือกโปรเจกต์ แล้วไปที่ <strong>APIs &amp; Services &gt; Credentials</strong></li>
-            <li>กด <strong>Create Credentials &gt; OAuth client ID</strong> เลือกประเภทเป็น <strong>Web application</strong></li>
-            <li>ในช่อง <strong>Authorized JavaScript origins</strong> ให้เพิ่มโดเมนเว็บของคุณ เช่น <span class="code-inline">(link removed)</span> (และ <span class="code-inline">(link removed)</span> หากทดสอบในเครื่อง)</li>
-            <li>คัดลอก <strong>Client ID</strong> มาวางในช่องด้านบน หรือนำไปใส่ในตัวแปร <span class="code-inline">DEFAULT_GOOGLE_CLIENT_ID</span> ในไฟล์ <span class="code-inline">index.html</span> ก่อนอัปโหลดขึ้น Vercel</li>
-          </ol>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-close="googleAuthModalBackdrop">ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
@@ -1919,7 +1889,7 @@
       const STORAGE_KEY = 'mediahub_workspace_v1';
       const AUTH_SESSION_KEY = 'mediahub_google_user_v1';
       // ใส่ Google OAuth Client ID ของคุณที่นี่หากต้องการให้พร้อมใช้งานทันทีเมื่อขึ้น Vercel
-      const DEFAULT_GOOGLE_CLIENT_ID = '';
+      const DEFAULT_GOOGLE_CLIENT_ID = '300660217052-d2j9o77mar5vsr8f3qin97n5qdcgsp0k.apps.googleusercontent.com';
       const DEFAULT_ADMIN_EMAILS = '';
 
       const state = {
@@ -2051,10 +2021,7 @@
         googleAuthModalBackdrop: document.getElementById('googleAuthModalBackdrop'),
         googleSignInPromptText: document.getElementById('googleSignInPromptText'),
         gsiButtonContainer: document.getElementById('gsiButtonContainer'),
-        googleAuthStatus: document.getElementById('googleAuthStatus'),
-        inputGoogleClientId: document.getElementById('inputGoogleClientId'),
-        inputAdminEmails: document.getElementById('inputAdminEmails'),
-        btnSaveGoogleAuth: document.getElementById('btnSaveGoogleAuth')
+        googleAuthStatus: document.getElementById('googleAuthStatus')
       };
 
       // Storage helpers (safe in sandbox)
@@ -3800,18 +3767,13 @@
         const clientId = (state.googleAuth.clientId || '').trim();
         el.gsiButtonContainer.innerHTML = '';
 
-        if (!clientId) {
-          el.googleSignInPromptText.textContent = 'กรุณากรอก Google OAuth Client ID ด้านล่างและกดบันทึก เพื่อเปิดใช้งานปุ่มเข้าสู่ระบบด้วย Google จริง';
-          return;
-        }
-
-        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-          el.googleSignInPromptText.textContent = 'กำลังโหลดระบบ Google Sign-In หรือสภาพแวดล้อมนี้จำกัดการเชื่อมต่อกับ Google (จะใช้งานได้เต็มที่เมื่อเปิดบน Vercel / HTTPS)';
+        if (!clientId || !window.google || !window.google.accounts || !window.google.accounts.id) {
+          el.googleSignInPromptText.textContent = 'ระบบเข้าสู่ระบบด้วย Google ยังไม่พร้อมใช้งานในขณะนี้';
           return;
         }
 
         try {
-          el.googleSignInPromptText.textContent = 'กดปุ่มด้านล่างเพื่อเข้าสู่ระบบด้วยบัญชี Google ของคุณ';
+          el.googleSignInPromptText.textContent = '';
           window.google.accounts.id.initialize({
             client_id: clientId,
             callback: handleGoogleCredentialResponse,
@@ -3829,14 +3791,12 @@
             width: 280
           });
         } catch (err) {
-          el.googleAuthStatus.textContent = 'ไม่สามารถเริ่มต้นปุ่ม Google Sign-In ได้: ' + err.message;
+          el.googleAuthStatus.textContent = 'ไม่สามารถเข้าสู่ระบบด้วย Google ได้ในขณะนี้';
           el.googleAuthStatus.className = 'inline-status error';
         }
       }
 
       function openGoogleAuthModal(noticeText) {
-        el.inputGoogleClientId.value = state.googleAuth.clientId || '';
-        el.inputAdminEmails.value = state.googleAuth.adminEmails || '';
         if (noticeText) {
           el.googleAuthStatus.textContent = noticeText;
           el.googleAuthStatus.className = 'inline-status error';
@@ -3862,23 +3822,6 @@
         if (!isAdminAllowed()) {
           state.mode = 'public';
         }
-        renderAll();
-      });
-
-      el.btnSaveGoogleAuth.addEventListener('click', function () {
-        const clientId = el.inputGoogleClientId.value.trim();
-        const adminEmails = el.inputAdminEmails.value.trim();
-        if (!clientId) {
-          el.googleAuthStatus.textContent = 'กรุณากรอก Google OAuth Client ID ก่อนบันทึก';
-          el.googleAuthStatus.className = 'inline-status error';
-          return;
-        }
-        state.googleAuth.clientId = clientId;
-        state.googleAuth.adminEmails = adminEmails;
-        saveToStorage();
-        el.googleAuthStatus.textContent = 'บันทึก Google OAuth Client ID แล้ว — คุณสามารถกดปุ่ม Google ด้านบนเพื่อเข้าสู่ระบบได้ทันที';
-        el.googleAuthStatus.className = 'inline-status success';
-        renderGsiButton();
         renderAll();
       });
 
