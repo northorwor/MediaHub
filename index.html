@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <script src="about:invalid#zPythonSafez" async defer></script>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -1302,6 +1303,66 @@
       gap: var(--space-2);
     }
 
+    /* Google Sign-In UI */
+    .btn-google {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-google:hover {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+
+    .google-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .google-user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .google-user-name {
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .google-signin-mount {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      padding: var(--space-5);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1346,6 +1407,21 @@
           </svg>
           เพิ่มรายการ
         </button>
+        <button type="button" class="btn btn-google" id="btnGoogleLogin">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"></path>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"></path>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"></path>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"></path>
+          </svg>
+          เข้าสู่ระบบด้วย Google
+        </button>
+        <div class="google-user-pill hidden" id="googleUserPill">
+          <img id="googleUserAvatarImg" class="google-user-avatar hidden" alt="รูปโปรไฟล์ Google" referrerpolicy="no-referrer">
+          <span id="googleUserAvatarFallback" class="google-user-avatar">G</span>
+          <span id="googleUserName" class="google-user-name"></span>
+          <button type="button" class="btn btn-ghost" id="btnGoogleLogout" style="padding:3px 8px; font-size:12px;">ออกจากระบบ</button>
+        </div>
       </div>
     </div>
   </header>
@@ -1787,11 +1863,64 @@
     </div>
   </div>
 
+  <!-- Google Sign-In & Config Modal -->
+  <div class="modal-backdrop" id="googleAuthModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="googleAuthModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="googleAuthModalTitle">เข้าสู่ระบบด้วย Google</h2>
+        <button type="button" class="icon-close" data-close="googleAuthModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="googleSignInMount" class="google-signin-mount">
+          <p id="googleSignInPromptText" style="margin:0; font-size:14px; color:var(--ink-secondary);">กดปุ่มด้านล่างเพื่อเข้าสู่ระบบด้วยบัญชี Google ของคุณ</p>
+          <div id="gsiButtonContainer"></div>
+        </div>
+
+        <div id="googleAuthStatus" class="inline-status"></div>
+
+        <div class="info-box">
+          <h3>ตั้งค่า Google OAuth Client ID (สำหรับใช้งานจริงบน Vercel / โฮสต์ของคุณ)</h3>
+          <div class="field">
+            <label for="inputGoogleClientId">Google OAuth 2.0 Client ID (Web application)</label>
+            <input type="text" id="inputGoogleClientId" placeholder="เช่น 1234567890-abcdefg.apps.googleusercontent.com" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="inputAdminEmails">อีเมลผู้ดูแลระบบ (ไม่บังคับ — คั่นด้วยเครื่องหมายจุลภาค)</label>
+            <input type="text" id="inputAdminEmails" placeholder="เช่น yourname@gmail.com, team@gmail.com" autocomplete="off">
+            <span class="field-hint">หากกำหนดอีเมลไว้ จะอนุญาตให้เฉพาะบัญชี Google เหล่านี้เข้าสู่โหมด "จัดการ" ได้</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveGoogleAuth">บันทึกการตั้งค่า &amp; แสดงปุ่ม Google</button>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h3>วิธีรับ Google OAuth Client ID ฟรี (3 นาที)</h3>
+          <ol>
+            <li>เข้า <strong>Google Cloud Console</strong> เลือกโปรเจกต์ แล้วไปที่ <strong>APIs &amp; Services &gt; Credentials</strong></li>
+            <li>กด <strong>Create Credentials &gt; OAuth client ID</strong> เลือกประเภทเป็น <strong>Web application</strong></li>
+            <li>ในช่อง <strong>Authorized JavaScript origins</strong> ให้เพิ่มโดเมนเว็บของคุณ เช่น <span class="code-inline">(link removed)</span> (และ <span class="code-inline">(link removed)</span> หากทดสอบในเครื่อง)</li>
+            <li>คัดลอก <strong>Client ID</strong> มาวางในช่องด้านบน หรือนำไปใส่ในตัวแปร <span class="code-inline">DEFAULT_GOOGLE_CLIENT_ID</span> ในไฟล์ <span class="code-inline">index.html</span> ก่อนอัปโหลดขึ้น Vercel</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="googleAuthModalBackdrop">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
 
       const STORAGE_KEY = 'mediahub_workspace_v1';
+      const AUTH_SESSION_KEY = 'mediahub_google_user_v1';
+      // ใส่ Google OAuth Client ID ของคุณที่นี่หากต้องการให้พร้อมใช้งานทันทีเมื่อขึ้น Vercel
+      const DEFAULT_GOOGLE_CLIENT_ID = '';
+      const DEFAULT_ADMIN_EMAILS = '';
 
       const state = {
         branding: {
@@ -1800,6 +1929,11 @@
         },
         items: [],
         sheetCsvUrl: '',
+        googleAuth: {
+          clientId: DEFAULT_GOOGLE_CLIENT_ID,
+          adminEmails: DEFAULT_ADMIN_EMAILS,
+          user: null
+        },
         filter: 'all',
         search: '',
         mode: 'admin', // 'admin' | 'public'
@@ -1906,7 +2040,21 @@
         faceStatus: document.getElementById('faceStatus'),
         faceResultsWrap: document.getElementById('faceResultsWrap'),
         faceResultsHeading: document.getElementById('faceResultsHeading'),
-        faceResultsGrid: document.getElementById('faceResultsGrid')
+        faceResultsGrid: document.getElementById('faceResultsGrid'),
+        // Google Sign-In Modal & Header
+        btnGoogleLogin: document.getElementById('btnGoogleLogin'),
+        googleUserPill: document.getElementById('googleUserPill'),
+        googleUserAvatarImg: document.getElementById('googleUserAvatarImg'),
+        googleUserAvatarFallback: document.getElementById('googleUserAvatarFallback'),
+        googleUserName: document.getElementById('googleUserName'),
+        btnGoogleLogout: document.getElementById('btnGoogleLogout'),
+        googleAuthModalBackdrop: document.getElementById('googleAuthModalBackdrop'),
+        googleSignInPromptText: document.getElementById('googleSignInPromptText'),
+        gsiButtonContainer: document.getElementById('gsiButtonContainer'),
+        googleAuthStatus: document.getElementById('googleAuthStatus'),
+        inputGoogleClientId: document.getElementById('inputGoogleClientId'),
+        inputAdminEmails: document.getElementById('inputAdminEmails'),
+        btnSaveGoogleAuth: document.getElementById('btnSaveGoogleAuth')
       };
 
       // Storage helpers (safe in sandbox)
@@ -1916,12 +2064,35 @@
           const payload = {
             branding: state.branding,
             items: state.items,
-            sheetCsvUrl: state.sheetCsvUrl
+            sheetCsvUrl: state.sheetCsvUrl,
+            googleClientId: state.googleAuth.clientId,
+            adminEmails: state.googleAuth.adminEmails
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (e) {
           // Best-effort persistence only
         }
+      }
+
+      function saveAuthSession() {
+        try {
+          if (state.googleAuth.user) {
+            sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(state.googleAuth.user));
+          } else {
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function loadAuthSession() {
+        try {
+          const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.email) {
+            state.googleAuth.user = parsed;
+          }
+        } catch (e) {}
       }
 
       function loadFromStorage() {
@@ -1941,6 +2112,12 @@
             }
             if (typeof parsed.sheetCsvUrl === 'string') {
               state.sheetCsvUrl = parsed.sheetCsvUrl;
+            }
+            if (typeof parsed.googleClientId === 'string' && parsed.googleClientId.trim()) {
+              state.googleAuth.clientId = parsed.googleClientId.trim();
+            }
+            if (typeof parsed.adminEmails === 'string') {
+              state.googleAuth.adminEmails = parsed.adminEmails;
             }
           }
         } catch (e) {
@@ -2168,17 +2345,62 @@
         return '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
       }
 
+      function getAdminEmailList() {
+        return String(state.googleAuth.adminEmails || '')
+          .split(',')
+          .map(function (s) { return s.trim().toLowerCase(); })
+          .filter(Boolean);
+      }
+
+      function isAdminAllowed() {
+        const allowlist = getAdminEmailList();
+        if (allowlist.length === 0) return true;
+        const userEmail = state.googleAuth.user && state.googleAuth.user.email
+          ? String(state.googleAuth.user.email).trim().toLowerCase()
+          : '';
+        return Boolean(userEmail) && allowlist.indexOf(userEmail) !== -1;
+      }
+
       // Render UI
       function renderHeader() {
         el.workspaceTitle.textContent = state.branding.title || 'MediaHub';
         el.workspaceSubtitle.textContent = state.branding.subtitle || '';
         document.title = (state.branding.title || 'MediaHub') + ' — จัดการสื่อและอีเวนต์';
 
+        if (!isAdminAllowed() && state.mode === 'admin') {
+          state.mode = 'public';
+        }
+
         const isAdmin = state.mode === 'admin';
         el.btnModeAdmin.classList.toggle('active', isAdmin);
         el.btnModePublic.classList.toggle('active', !isAdmin);
         el.btnAddItem.classList.toggle('hidden', !isAdmin);
         el.sharedBanner.classList.toggle('visible', state.isSharedSession);
+
+        const user = state.googleAuth.user;
+        if (user && user.email) {
+          el.btnGoogleLogin.classList.add('hidden');
+          el.googleUserPill.classList.remove('hidden');
+          el.googleUserName.textContent = user.name || user.email;
+          el.googleUserName.title = user.email;
+          const initial = (user.name || user.email || 'G').trim().charAt(0).toUpperCase();
+          el.googleUserAvatarFallback.textContent = initial;
+          if (user.picture) {
+            el.googleUserAvatarImg.src = user.picture;
+            el.googleUserAvatarImg.classList.remove('hidden');
+            el.googleUserAvatarFallback.classList.add('hidden');
+            el.googleUserAvatarImg.onerror = function () {
+              el.googleUserAvatarImg.classList.add('hidden');
+              el.googleUserAvatarFallback.classList.remove('hidden');
+            };
+          } else {
+            el.googleUserAvatarImg.classList.add('hidden');
+            el.googleUserAvatarFallback.classList.remove('hidden');
+          }
+        } else {
+          el.btnGoogleLogin.classList.remove('hidden');
+          el.googleUserPill.classList.add('hidden');
+        }
       }
 
       function getFilteredItems() {
@@ -2427,7 +2649,8 @@
         el.shareModalBackdrop,
         el.qrModalBackdrop,
         el.codeModalBackdrop,
-        el.faceModalBackdrop
+        el.faceModalBackdrop,
+        el.googleAuthModalBackdrop
       ];
 
       document.querySelectorAll('[data-close]').forEach(function (btn) {
@@ -3528,8 +3751,143 @@
           });
       });
 
+      // Google Identity Services (GIS) Sign-In Logic
+      function decodeJwtPayload(token) {
+        const parts = String(token || '').split('.');
+        if (parts.length < 2) throw new Error('Invalid credential token');
+        let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      function handleGoogleCredentialResponse(response) {
+        try {
+          if (!response || !response.credential) {
+            throw new Error('ไม่ได้รับข้อมูลยืนยันตัวตนจาก Google');
+          }
+          const payload = decodeJwtPayload(response.credential);
+          state.googleAuth.user = {
+            sub: payload.sub || '',
+            name: payload.name || payload.email || 'Google User',
+            email: payload.email || '',
+            picture: payload.picture || ''
+          };
+          saveAuthSession();
+
+          if (isAdminAllowed()) {
+            state.mode = 'admin';
+            el.googleAuthStatus.textContent = 'เข้าสู่ระบบสำเร็จในชื่อ ' + state.googleAuth.user.name + ' (' + state.googleAuth.user.email + ')';
+            el.googleAuthStatus.className = 'inline-status success';
+            closeModal(el.googleAuthModalBackdrop);
+          } else {
+            state.mode = 'public';
+            el.googleAuthStatus.textContent = 'เข้าสู่ระบบด้วย ' + state.googleAuth.user.email + ' แล้ว แต่บัญชีนี้ไม่อยู่ในรายชื่ออีเมลผู้ดูแลระบบ (ใช้งานได้ในมุมมองผู้ชม)';
+            el.googleAuthStatus.className = 'inline-status error';
+          }
+          renderAll();
+        } catch (err) {
+          el.googleAuthStatus.textContent = 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ: ' + err.message;
+          el.googleAuthStatus.className = 'inline-status error';
+        }
+      }
+
+      function renderGsiButton() {
+        const clientId = (state.googleAuth.clientId || '').trim();
+        el.gsiButtonContainer.innerHTML = '';
+
+        if (!clientId) {
+          el.googleSignInPromptText.textContent = 'กรุณากรอก Google OAuth Client ID ด้านล่างและกดบันทึก เพื่อเปิดใช้งานปุ่มเข้าสู่ระบบด้วย Google จริง';
+          return;
+        }
+
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+          el.googleSignInPromptText.textContent = 'กำลังโหลดระบบ Google Sign-In หรือสภาพแวดล้อมนี้จำกัดการเชื่อมต่อกับ Google (จะใช้งานได้เต็มที่เมื่อเปิดบน Vercel / HTTPS)';
+          return;
+        }
+
+        try {
+          el.googleSignInPromptText.textContent = 'กดปุ่มด้านล่างเพื่อเข้าสู่ระบบด้วยบัญชี Google ของคุณ';
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            callback: handleGoogleCredentialResponse,
+            auto_select: false,
+            cancel_on_tap_outside: true
+          });
+          window.google.accounts.id.renderButton(el.gsiButtonContainer, {
+            type: 'standard',
+            theme: 'outline',
+            size: 'large',
+            text: 'signin_with',
+            shape: 'rectangular',
+            logo_alignment: 'left',
+            locale: 'th',
+            width: 280
+          });
+        } catch (err) {
+          el.googleAuthStatus.textContent = 'ไม่สามารถเริ่มต้นปุ่ม Google Sign-In ได้: ' + err.message;
+          el.googleAuthStatus.className = 'inline-status error';
+        }
+      }
+
+      function openGoogleAuthModal(noticeText) {
+        el.inputGoogleClientId.value = state.googleAuth.clientId || '';
+        el.inputAdminEmails.value = state.googleAuth.adminEmails || '';
+        if (noticeText) {
+          el.googleAuthStatus.textContent = noticeText;
+          el.googleAuthStatus.className = 'inline-status error';
+        } else {
+          el.googleAuthStatus.className = 'inline-status';
+        }
+        openModal(el.googleAuthModalBackdrop);
+        renderGsiButton();
+      }
+
+      el.btnGoogleLogin.addEventListener('click', function () {
+        openGoogleAuthModal('');
+      });
+
+      el.btnGoogleLogout.addEventListener('click', function () {
+        try {
+          if (window.google && window.google.accounts && window.google.accounts.id) {
+            window.google.accounts.id.disableAutoSelect();
+          }
+        } catch (e) {}
+        state.googleAuth.user = null;
+        saveAuthSession();
+        if (!isAdminAllowed()) {
+          state.mode = 'public';
+        }
+        renderAll();
+      });
+
+      el.btnSaveGoogleAuth.addEventListener('click', function () {
+        const clientId = el.inputGoogleClientId.value.trim();
+        const adminEmails = el.inputAdminEmails.value.trim();
+        if (!clientId) {
+          el.googleAuthStatus.textContent = 'กรุณากรอก Google OAuth Client ID ก่อนบันทึก';
+          el.googleAuthStatus.className = 'inline-status error';
+          return;
+        }
+        state.googleAuth.clientId = clientId;
+        state.googleAuth.adminEmails = adminEmails;
+        saveToStorage();
+        el.googleAuthStatus.textContent = 'บันทึก Google OAuth Client ID แล้ว — คุณสามารถกดปุ่ม Google ด้านบนเพื่อเข้าสู่ระบบได้ทันที';
+        el.googleAuthStatus.className = 'inline-status success';
+        renderGsiButton();
+        renderAll();
+      });
+
       // Topbar & Filter Events
       el.btnModeAdmin.addEventListener('click', function () {
+        if (!isAdminAllowed()) {
+          openGoogleAuthModal('กรุณาเข้าสู่ระบบด้วยบัญชี Google ที่ได้รับสิทธิ์ผู้ดูแลระบบเพื่อเข้าสู่โหมดจัดการ');
+          return;
+        }
         state.mode = 'admin';
         state.pendingDeleteId = null;
         renderAll();
@@ -3642,6 +4000,7 @@
       }
 
       // Init
+      loadAuthSession();
       if (!checkSharedHash()) {
         loadFromStorage();
       }
