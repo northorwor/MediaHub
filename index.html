@@ -11,16 +11,16 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f3f5f9;
       --surface: #ffffff;
-      --surface-subtle: #f9fafb;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --ink: #111827;
-      --ink-secondary: #374151;
-      --muted: #6b7280;
-      --brand: #1d4ed8;
-      --brand-hover: #1e40af;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --brand: #2563eb;
+      --brand-hover: #1d4ed8;
       --brand-soft: #eff6ff;
       --brand-ink: #ffffff;
       --danger: #dc2626;
@@ -29,12 +29,12 @@
       --success-soft: #f0fdf4;
       --amber: #b45309;
       --amber-soft: #fffbeb;
-      --radius-sm: 8px;
-      --radius: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
-      --shadow: 0 4px 12px rgba(17, 24, 39, 0.06), 0 1px 3px rgba(17, 24, 39, 0.04);
-      --shadow-lg: 0 20px 40px rgba(17, 24, 39, 0.14);
+      --radius-sm: 9px;
+      --radius: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 48px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
       --space-1: 4px;
       --space-2: 8px;
       --space-3: 12px;
@@ -67,15 +67,16 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     }
 
     .topbar-inner {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: var(--space-3) var(--space-4);
+      padding: var(--space-3) var(--space-5);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -91,14 +92,15 @@
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--brand);
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
       color: var(--brand-ink);
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
     }
 
     .brand-text h1 {
@@ -106,12 +108,13 @@
       font-size: 18px;
       font-weight: 700;
       line-height: 1.25;
+      letter-spacing: -0.01em;
       color: var(--ink);
     }
 
     .brand-text p {
       margin: 0;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
     }
 
@@ -128,7 +131,7 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 2px;
+      padding: 3px;
     }
 
     .mode-btn {
@@ -137,15 +140,16 @@
       color: var(--muted);
       font-size: 13px;
       font-weight: 500;
-      padding: 6px 12px;
+      padding: 5px 12px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .mode-btn.active {
       background: var(--surface);
       color: var(--ink);
+      font-weight: 600;
       box-shadow: var(--shadow-sm);
     }
 
@@ -160,15 +164,19 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
       padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       cursor: pointer;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
       white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
     }
 
     .btn:focus-visible {
@@ -179,16 +187,19 @@
     .btn-primary {
       background: var(--brand);
       color: var(--brand-ink);
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.25);
     }
 
     .btn-primary:hover {
       background: var(--brand-hover);
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
     }
 
     .btn-secondary {
       background: var(--surface);
       color: var(--ink-secondary);
       border-color: var(--border);
+      box-shadow: var(--shadow-sm);
     }
 
     .btn-secondary:hover {
@@ -267,6 +278,11 @@
       flex-direction: column;
       gap: var(--space-3);
       margin-bottom: var(--space-6);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-4);
+      box-shadow: var(--shadow-sm);
     }
 
     @media (min-width: 768px) {
@@ -539,30 +555,33 @@
 
     /* Empty State */
     .empty-state {
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
+      background: radial-gradient(circle at top center, #eff6ff 0%, #ffffff 55%);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
       padding: var(--space-8) var(--space-6);
       text-align: center;
-      max-width: 600px;
+      max-width: 620px;
       margin: var(--space-6) auto;
     }
 
     .empty-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      background: var(--brand-soft);
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
       color: var(--brand);
       display: grid;
       place-items: center;
       margin: 0 auto var(--space-4);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
     }
 
     .empty-state h2 {
       margin: 0 0 var(--space-2);
       font-size: 20px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .empty-state p {
@@ -580,12 +599,17 @@
     }
 
     /* Modals */
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(17, 24, 39, 0.55);
-      backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -599,6 +623,7 @@
 
     .modal {
       background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.8);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
       width: 100%;
@@ -607,6 +632,15 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      animation: modalIn 0.18s ease-out;
+    }
+
+    .modal > form {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      flex: 1;
     }
 
     .modal.modal-lg {
@@ -620,12 +654,14 @@
       align-items: center;
       justify-content: space-between;
       gap: var(--space-3);
+      flex-shrink: 0;
     }
 
     .modal-header h2 {
       margin: 0;
       font-size: 18px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .icon-close {
@@ -646,11 +682,12 @@
     }
 
     .modal-body {
-      padding: var(--space-6);
+      padding: var(--space-5) var(--space-6);
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: var(--space-4);
+      flex: 1;
     }
 
     .modal-footer {
@@ -662,6 +699,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: var(--space-2);
+      flex-shrink: 0;
     }
 
     /* Form Controls */
@@ -1363,6 +1401,146 @@
       text-align: center;
     }
 
+    /* URL Input + Google Drive Picker Row */
+    .url-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .url-picker-row input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    /* Google Drive Picker Modal */
+    .drive-picker-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .drive-picker-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .drive-picker-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .drive-picker-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .drive-picker-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .drive-picker-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      max-height: 360px;
+      overflow-y: auto;
+      background: var(--surface);
+    }
+
+    .drive-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
+    }
+
+    .drive-picker-row:last-child {
+      border-bottom: 0;
+    }
+
+    .drive-picker-row:hover {
+      background: var(--surface-subtle);
+    }
+
+    .drive-picker-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .drive-picker-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .drive-picker-icon.is-folder {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .drive-picker-icon.is-video {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .drive-picker-meta {
+      min-width: 0;
+    }
+
+    .drive-picker-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drive-picker-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .drive-picker-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .drive-picker-empty {
+      padding: var(--space-6);
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1400,6 +1578,23 @@
           </svg>
           แชร์ &amp; Google Sync
         </button>
+        <button type="button" class="btn btn-secondary" id="btnSaveAll">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          บันทึก
+        </button>
+        <a class="btn btn-secondary hidden" id="btnOpenAutoSheet" href="#" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+            <line x1="9" y1="9" x2="9" y2="21"></line>
+          </svg>
+          เปิด Sheet
+        </a>
         <button type="button" class="btn btn-primary" id="btnAddItem">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -1524,7 +1719,15 @@
 
           <div class="field">
             <label for="fieldUrl">ลิงก์ Google Service หรือลิงก์หลัก *</label>
-            <input type="url" id="fieldUrl" placeholder="วางลิงก์โฟลเดอร์ Google Drive, ไฟล์ Drive, Google Photos, YouTube ฯลฯ" required>
+            <div class="url-picker-row">
+              <input type="url" id="fieldUrl" placeholder="วางลิงก์โฟลเดอร์ Google Drive, ไฟล์ Drive, Google Photos, YouTube ฯลฯ" required>
+              <button type="button" class="btn btn-secondary" id="btnPickFromDrive">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+                เลือกจาก Google Drive
+              </button>
+            </div>
             <div id="detectedServiceBadge" class="detected-service hidden"></div>
             <span class="field-hint">รองรับการแสดงไฟล์ทั้งโฟลเดอร์จาก Google Drive บนหน้าเว็บโดยตรง (ตั้งค่าแชร์โฟลเดอร์เป็น "ทุกคนที่มีลิงก์")</span>
           </div>
@@ -1882,6 +2085,45 @@
     </div>
   </div>
 
+  <!-- Google Drive File / Folder Picker Modal -->
+  <div class="modal-backdrop" id="drivePickerModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="drivePickerTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="drivePickerTitle">เลือกไฟล์หรือโฟลเดอร์จาก Google Drive</h2>
+        <button type="button" class="icon-close" data-close="drivePickerModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="drive-picker-toolbar">
+          <div class="drive-picker-tabs" role="tablist">
+            <button type="button" class="drive-picker-tab active" data-drive-filter="all">ทั้งหมด</button>
+            <button type="button" class="drive-picker-tab" data-drive-filter="folder">โฟลเดอร์</button>
+            <button type="button" class="drive-picker-tab" data-drive-filter="image">รูปภาพ</button>
+            <button type="button" class="drive-picker-tab" data-drive-filter="video">วิดีโอ</button>
+          </div>
+          <div style="display:flex; gap:8px; flex:1; max-width:300px;">
+            <input type="search" id="drivePickerSearch" class="search-input" style="padding-left:12px;" placeholder="ค้นหาชื่อไฟล์หรือโฟลเดอร์...">
+          </div>
+        </div>
+
+        <div class="drive-picker-breadcrumb" id="drivePickerBreadcrumb">
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="btnDriveBack">&larr; ย้อนกลับ</button>
+          <span id="driveFolderPathLabel">Google Drive ของฉัน</span>
+        </div>
+
+        <div id="drivePickerStatus" class="inline-status"></div>
+
+        <div id="drivePickerList" class="drive-picker-list">
+          <div class="drive-picker-empty">กำลังโหลดรายการจาก Google Drive...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="drivePickerModalBackdrop">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -1902,7 +2144,20 @@
         googleAuth: {
           clientId: DEFAULT_GOOGLE_CLIENT_ID,
           adminEmails: DEFAULT_ADMIN_EMAILS,
-          user: null
+          user: null,
+          accessToken: '',
+          tokenClient: null
+        },
+        googleSheet: {
+          id: '',
+          url: ''
+        },
+        drivePicker: {
+          filter: 'all',
+          search: '',
+          folderStack: [],
+          files: [],
+          pendingOpenAfterAuth: false
         },
         filter: 'all',
         search: '',
@@ -1924,6 +2179,8 @@
         btnModeAdmin: document.getElementById('btnModeAdmin'),
         btnModePublic: document.getElementById('btnModePublic'),
         btnOpenShare: document.getElementById('btnOpenShare'),
+        btnSaveAll: document.getElementById('btnSaveAll'),
+        btnOpenAutoSheet: document.getElementById('btnOpenAutoSheet'),
         btnAddItem: document.getElementById('btnAddItem'),
         sharedBanner: document.getElementById('sharedBanner'),
         btnSaveSharedLocal: document.getElementById('btnSaveSharedLocal'),
@@ -2021,7 +2278,16 @@
         googleAuthModalBackdrop: document.getElementById('googleAuthModalBackdrop'),
         googleSignInPromptText: document.getElementById('googleSignInPromptText'),
         gsiButtonContainer: document.getElementById('gsiButtonContainer'),
-        googleAuthStatus: document.getElementById('googleAuthStatus')
+        googleAuthStatus: document.getElementById('googleAuthStatus'),
+        // Google Drive Picker
+        btnPickFromDrive: document.getElementById('btnPickFromDrive'),
+        drivePickerModalBackdrop: document.getElementById('drivePickerModalBackdrop'),
+        drivePickerTabs: document.querySelectorAll('.drive-picker-tab'),
+        drivePickerSearch: document.getElementById('drivePickerSearch'),
+        btnDriveBack: document.getElementById('btnDriveBack'),
+        driveFolderPathLabel: document.getElementById('driveFolderPathLabel'),
+        drivePickerStatus: document.getElementById('drivePickerStatus'),
+        drivePickerList: document.getElementById('drivePickerList')
       };
 
       // Storage helpers (safe in sandbox)
@@ -2033,7 +2299,8 @@
             items: state.items,
             sheetCsvUrl: state.sheetCsvUrl,
             googleClientId: state.googleAuth.clientId,
-            adminEmails: state.googleAuth.adminEmails
+            adminEmails: state.googleAuth.adminEmails,
+            googleSheet: state.googleSheet
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (e) {
@@ -2085,6 +2352,12 @@
             }
             if (typeof parsed.adminEmails === 'string') {
               state.googleAuth.adminEmails = parsed.adminEmails;
+            }
+            if (parsed.googleSheet && typeof parsed.googleSheet.id === 'string') {
+              state.googleSheet = {
+                id: parsed.googleSheet.id,
+                url: String(parsed.googleSheet.url || '')
+              };
             }
           }
         } catch (e) {
@@ -2342,6 +2615,13 @@
         el.btnModeAdmin.classList.toggle('active', isAdmin);
         el.btnModePublic.classList.toggle('active', !isAdmin);
         el.btnAddItem.classList.toggle('hidden', !isAdmin);
+        el.btnSaveAll.classList.toggle('hidden', !isAdmin);
+        if (isAdmin && state.googleSheet && state.googleSheet.url) {
+          el.btnOpenAutoSheet.href = state.googleSheet.url;
+          el.btnOpenAutoSheet.classList.remove('hidden');
+        } else {
+          el.btnOpenAutoSheet.classList.add('hidden');
+        }
         el.sharedBanner.classList.toggle('visible', state.isSharedSession);
 
         const user = state.googleAuth.user;
@@ -2617,7 +2897,8 @@
         el.qrModalBackdrop,
         el.codeModalBackdrop,
         el.faceModalBackdrop,
-        el.googleAuthModalBackdrop
+        el.googleAuthModalBackdrop,
+        el.drivePickerModalBackdrop
       ];
 
       document.querySelectorAll('[data-close]').forEach(function (btn) {
@@ -3808,7 +4089,7 @@
       }
 
       el.btnGoogleLogin.addEventListener('click', function () {
-        openGoogleAuthModal('');
+        requestGoogleOAuthSignIn(false);
       });
 
       el.btnGoogleLogout.addEventListener('click', function () {
@@ -3816,13 +4097,361 @@
           if (window.google && window.google.accounts && window.google.accounts.id) {
             window.google.accounts.id.disableAutoSelect();
           }
+          if (state.googleAuth.accessToken && window.google && window.google.accounts && window.google.accounts.oauth2) {
+            window.google.accounts.oauth2.revoke(state.googleAuth.accessToken, function () {});
+          }
         } catch (e) {}
         state.googleAuth.user = null;
+        state.googleAuth.accessToken = '';
         saveAuthSession();
         if (!isAdminAllowed()) {
           state.mode = 'public';
         }
         renderAll();
+      });
+
+      // Google OAuth2 Token Client (1-click Sign-In + Auto Sheet + Google Drive Picker)
+      const GOOGLE_API_SCOPES = [
+        'openid',
+        'email',
+        'profile',
+        'https://www.googleapis.com/auth/drive.readonly',
+        'https://www.googleapis.com/auth/spreadsheets'
+      ].join(' ');
+
+      function requestGoogleOAuthSignIn(openDriveAfter) {
+        state.drivePicker.pendingOpenAfterAuth = Boolean(openDriveAfter);
+        const clientId = (state.googleAuth.clientId || '').trim();
+        if (!clientId || !window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          openGoogleAuthModal('');
+          return;
+        }
+        try {
+          if (!state.googleAuth.tokenClient) {
+            state.googleAuth.tokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: GOOGLE_API_SCOPES,
+              callback: handleGoogleOAuthTokenResponse
+            });
+          }
+          state.googleAuth.tokenClient.requestAccessToken({ prompt: state.googleAuth.accessToken ? '' : 'consent' });
+        } catch (err) {
+          openGoogleAuthModal('ไม่สามารถเปิดหน้าต่างเข้าสู่ระบบ Google ได้ในขณะนี้');
+        }
+      }
+
+      function handleGoogleOAuthTokenResponse(tokenResponse) {
+        if (!tokenResponse || tokenResponse.error || !tokenResponse.access_token) {
+          state.drivePicker.pendingOpenAfterAuth = false;
+          return;
+        }
+        state.googleAuth.accessToken = tokenResponse.access_token;
+
+        fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: 'Bearer ' + state.googleAuth.accessToken }
+        })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (profile) {
+            if (profile && profile.email) {
+              state.googleAuth.user = {
+                sub: profile.sub || '',
+                name: profile.name || profile.email,
+                email: profile.email,
+                picture: profile.picture || ''
+              };
+              saveAuthSession();
+            }
+            if (isAdminAllowed()) {
+              state.mode = 'admin';
+            } else {
+              state.mode = 'public';
+            }
+            closeModal(el.googleAuthModalBackdrop);
+            renderAll();
+
+            // สร้าง Google Sheet อัตโนมัติทันทีหลัง Sign in เสร็จ
+            return ensureAutoGoogleSheet().then(function () {
+              if (state.items.length > 0) {
+                return syncItemsToAutoSheet();
+              }
+            }).catch(function () {});
+          })
+          .then(function () {
+            if (state.drivePicker.pendingOpenAfterAuth) {
+              state.drivePicker.pendingOpenAfterAuth = false;
+              openDrivePickerModal();
+            }
+          });
+      }
+
+      function ensureAutoGoogleSheet() {
+        if (!state.googleAuth.accessToken) {
+          return Promise.reject(new Error('ยังไม่ได้เข้าสู่ระบบด้วย Google'));
+        }
+        if (state.googleSheet && state.googleSheet.id) {
+          return Promise.resolve(state.googleSheet);
+        }
+        const sheetTitle = (state.branding.title || 'MediaHub') + ' — ฐานข้อมูลสื่อและอีเวนต์';
+        return fetch('https://sheets.googleapis.com/v4/spreadsheets', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + state.googleAuth.accessToken,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            properties: { title: sheetTitle },
+            sheets: [{ properties: { title: 'MediaHub' } }]
+          })
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error('สร้าง Google Sheet ไม่สำเร็จ (HTTP ' + res.status + ')');
+            return res.json();
+          })
+          .then(function (created) {
+            state.googleSheet = {
+              id: created.spreadsheetId || '',
+              url: created.spreadsheetUrl || ''
+            };
+            saveToStorage();
+            renderHeader();
+            return syncItemsToAutoSheet().then(function () { return state.googleSheet; });
+          });
+      }
+
+      function syncItemsToAutoSheet() {
+        if (!state.googleAuth.accessToken || !state.googleSheet || !state.googleSheet.id) {
+          return Promise.resolve(false);
+        }
+        const rows = [
+          ['id', 'title', 'category', 'date', 'location', 'url', 'coverUrl', 'description', 'accessCode']
+        ];
+        state.items.forEach(function (item) {
+          rows.push([
+            item.id || '',
+            item.title || '',
+            item.category || 'photo',
+            item.date || '',
+            item.location || '',
+            item.url || '',
+            item.coverUrl || '',
+            item.description || '',
+            item.accessCode || ''
+          ]);
+        });
+
+        const baseEndpoint = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(state.googleSheet.id);
+        return fetch(baseEndpoint + '/values/MediaHub!A1:I1000:clear', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + state.googleAuth.accessToken }
+        })
+          .then(function () {
+            return fetch(baseEndpoint + '/values/MediaHub!A1?valueInputOption=RAW', {
+              method: 'PUT',
+              headers: {
+                Authorization: 'Bearer ' + state.googleAuth.accessToken,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ values: rows })
+            });
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error('บันทึกข้อมูลลง Sheet ไม่สำเร็จ (HTTP ' + res.status + ')');
+            return true;
+          });
+      }
+
+      // ปุ่มบันทึกบนแถบด้านบน (บันทึกในเครื่อง + ซิงก์ลง Google Sheet อัตโนมัติเมื่อล็อกอิน)
+      el.btnSaveAll.addEventListener('click', function () {
+        state.isSharedSession = false;
+        saveToStorage();
+        const origHtml = el.btnSaveAll.innerHTML;
+
+        if (!state.googleAuth.accessToken) {
+          el.btnSaveAll.textContent = 'บันทึกแล้ว ✓';
+          setTimeout(function () { el.btnSaveAll.innerHTML = origHtml; }, 1600);
+          return;
+        }
+
+        el.btnSaveAll.disabled = true;
+        el.btnSaveAll.textContent = 'กำลังบันทึกลง Sheet...';
+        ensureAutoGoogleSheet()
+          .then(function () { return syncItemsToAutoSheet(); })
+          .then(function () {
+            el.btnSaveAll.textContent = 'บันทึกลง Sheet แล้ว ✓';
+            setTimeout(function () { el.btnSaveAll.innerHTML = origHtml; }, 2000);
+          })
+          .catch(function () {
+            el.btnSaveAll.textContent = 'บันทึกในเครื่องแล้ว ✓';
+            setTimeout(function () { el.btnSaveAll.innerHTML = origHtml; }, 2000);
+          })
+          .finally(function () {
+            el.btnSaveAll.disabled = false;
+          });
+      });
+
+      // Google Drive File & Folder Picker
+      function openDrivePickerModal() {
+        if (!state.googleAuth.accessToken) {
+          requestGoogleOAuthSignIn(true);
+          return;
+        }
+        state.drivePicker.folderStack = [];
+        state.drivePicker.search = '';
+        el.drivePickerSearch.value = '';
+        el.drivePickerStatus.className = 'inline-status';
+        openModal(el.drivePickerModalBackdrop);
+        loadDriveFiles();
+      }
+
+      function loadDriveFiles() {
+        if (!state.googleAuth.accessToken) return;
+        const currentFolder = state.drivePicker.folderStack.length
+          ? state.drivePicker.folderStack[state.drivePicker.folderStack.length - 1]
+          : null;
+
+        el.btnDriveBack.classList.toggle('hidden', !currentFolder);
+        el.driveFolderPathLabel.textContent = currentFolder ? currentFolder.name : 'Google Drive ของฉัน';
+        el.drivePickerList.innerHTML = '<div class="drive-picker-empty">กำลังโหลดรายการจาก Google Drive...</div>';
+        el.drivePickerStatus.className = 'inline-status';
+
+        const qParts = ['trashed = false'];
+        const qSearch = state.drivePicker.search.trim().replace(/'/g, "\\'");
+        if (qSearch) {
+          qParts.push("name contains '" + qSearch + "'");
+        } else if (currentFolder) {
+          qParts.push("'" + currentFolder.id + "' in parents");
+        }
+
+        if (state.drivePicker.filter === 'folder') {
+          qParts.push("mimeType = 'application/vnd.google-apps.folder'");
+        } else if (state.drivePicker.filter === 'image') {
+          qParts.push("mimeType contains 'image/'");
+        } else if (state.drivePicker.filter === 'video') {
+          qParts.push("mimeType contains 'video/'");
+        }
+
+        const params = new URLSearchParams({
+          q: qParts.join(' and '),
+          pageSize: '40',
+          orderBy: 'folder,modifiedTime desc',
+          fields: 'files(id,name,mimeType,webViewLink,modifiedTime)'
+        });
+
+        fetch('https://www.googleapis.com/drive/v3/files?' + params.toString(), {
+          headers: { Authorization: 'Bearer ' + state.googleAuth.accessToken }
+        })
+          .then(function (res) {
+            if (res.status === 401) {
+              state.googleAuth.accessToken = '';
+              throw new Error('สิทธิ์หมดอายุ กรุณากดเข้าสู่ระบบด้วย Google อีกครั้ง');
+            }
+            if (!res.ok) throw new Error('ไม่สามารถโหลดไฟล์จาก Google Drive ได้ (HTTP ' + res.status + ')');
+            return res.json();
+          })
+          .then(function (data) {
+            state.drivePicker.files = Array.isArray(data.files) ? data.files : [];
+            renderDrivePickerList();
+          })
+          .catch(function (err) {
+            el.drivePickerList.innerHTML = '<div class="drive-picker-empty">ไม่สามารถดึงรายการได้</div>';
+            el.drivePickerStatus.textContent = err.message;
+            el.drivePickerStatus.className = 'inline-status error';
+          });
+      }
+
+      function renderDrivePickerList() {
+        const files = state.drivePicker.files;
+        if (!files.length) {
+          el.drivePickerList.innerHTML = '<div class="drive-picker-empty">ไม่พบไฟล์หรือโฟลเดอร์ในส่วนนี้</div>';
+          return;
+        }
+
+        el.drivePickerList.innerHTML = files.map(function (f) {
+          const isFolder = f.mimeType === 'application/vnd.google-apps.folder';
+          const isVideo = (f.mimeType || '').indexOf('video/') === 0;
+          const isImage = (f.mimeType || '').indexOf('image/') === 0;
+          const iconClass = isFolder ? 'is-folder' : (isVideo ? 'is-video' : '');
+          const typeLabel = isFolder ? 'โฟลเดอร์ Google Drive' : (isVideo ? 'วิดีโอ' : (isImage ? 'รูปภาพ' : 'ไฟล์ Google Drive'));
+
+          const iconSvg = isFolder
+            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>'
+            : (isVideo
+              ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>'
+              : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>');
+
+          return (
+            '<div class="drive-picker-row">' +
+              '<div class="drive-picker-left">' +
+                '<div class="drive-picker-icon ' + iconClass + '">' + iconSvg + '</div>' +
+                '<div class="drive-picker-meta">' +
+                  '<div class="drive-picker-name">' + escapeHtml(f.name) + '</div>' +
+                  '<div class="drive-picker-sub">' + escapeHtml(typeLabel) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="drive-picker-actions">' +
+                (isFolder ? '<button type="button" class="btn btn-ghost btn-sm" data-drive-open="' + escapeHtml(f.id) + '" data-drive-name="' + escapeHtml(f.name) + '">เปิดข้างใน</button>' : '') +
+                '<button type="button" class="btn btn-primary btn-sm" data-drive-pick="' + escapeHtml(f.id) + '">เลือก</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      el.btnPickFromDrive.addEventListener('click', openDrivePickerModal);
+
+      el.drivePickerTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          state.drivePicker.filter = tab.getAttribute('data-drive-filter') || 'all';
+          el.drivePickerTabs.forEach(function (t) {
+            t.classList.toggle('active', t === tab);
+          });
+          loadDriveFiles();
+        });
+      });
+
+      let driveSearchTimer = null;
+      el.drivePickerSearch.addEventListener('input', function () {
+        state.drivePicker.search = el.drivePickerSearch.value;
+        clearTimeout(driveSearchTimer);
+        driveSearchTimer = setTimeout(loadDriveFiles, 300);
+      });
+
+      el.btnDriveBack.addEventListener('click', function () {
+        if (state.drivePicker.folderStack.length) {
+          state.drivePicker.folderStack.pop();
+          loadDriveFiles();
+        }
+      });
+
+      el.drivePickerList.addEventListener('click', function (e) {
+        const openBtn = e.target.closest('[data-drive-open]');
+        if (openBtn) {
+          state.drivePicker.folderStack.push({
+            id: openBtn.getAttribute('data-drive-open'),
+            name: openBtn.getAttribute('data-drive-name') || 'โฟลเดอร์'
+          });
+          loadDriveFiles();
+          return;
+        }
+        const pickBtn = e.target.closest('[data-drive-pick]');
+        if (!pickBtn) return;
+        const fileId = pickBtn.getAttribute('data-drive-pick');
+        const found = state.drivePicker.files.find(function (f) { return f.id === fileId; });
+        if (!found) return;
+
+        if (found.webViewLink) {
+          el.fieldUrl.value = found.webViewLink;
+        }
+        if (!el.fieldTitle.value.trim() && found.name) {
+          el.fieldTitle.value = found.name;
+        }
+        if ((found.mimeType || '').indexOf('video/') === 0) {
+          el.fieldCategory.value = 'video';
+        } else if ((found.mimeType || '').indexOf('image/') === 0 || found.mimeType === 'application/vnd.google-apps.folder') {
+          el.fieldCategory.value = 'photo';
+        }
+        updateDetectedService();
+        closeModal(el.drivePickerModalBackdrop);
       });
 
       // Topbar & Filter Events
