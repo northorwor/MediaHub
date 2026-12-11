@@ -1213,6 +1213,95 @@
       text-overflow: ellipsis;
     }
 
+    /* Inline Google Drive Folder Embed Card */
+    .drive-folder-card {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drive-folder-head {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+      background: var(--surface);
+    }
+
+    .drive-folder-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .drive-folder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .drive-view-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .drive-view-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .drive-view-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .drive-folder-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 480px;
+      background: var(--surface-subtle);
+    }
+
+    .drive-folder-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .drive-folder-note {
+      padding: 8px var(--space-5);
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1359,9 +1448,24 @@
 
           <div class="field">
             <label for="fieldUrl">ลิงก์ Google Service หรือลิงก์หลัก *</label>
-            <input type="url" id="fieldUrl" placeholder="วางลิงก์ Google Drive, Google Photos, YouTube, Google Calendar ฯลฯ" required>
+            <input type="url" id="fieldUrl" placeholder="วางลิงก์โฟลเดอร์ Google Drive, ไฟล์ Drive, Google Photos, YouTube ฯลฯ" required>
             <div id="detectedServiceBadge" class="detected-service hidden"></div>
-            <span class="field-hint">รองรับพรีวิวอัตโนมัติสำหรับลิงก์ YouTube และไฟล์ Google Drive (ตั้งค่าแชร์แบบ "ทุกคนที่มีลิงก์")</span>
+            <span class="field-hint">รองรับการแสดงไฟล์ทั้งโฟลเดอร์จาก Google Drive บนหน้าเว็บโดยตรง (ตั้งค่าแชร์โฟลเดอร์เป็น "ทุกคนที่มีลิงก์")</span>
+          </div>
+
+          <div id="driveFolderOptions" class="info-box hidden">
+            <h3>ตั้งค่าการแสดงผลโฟลเดอร์ Google Drive</h3>
+            <label class="checkbox-row">
+              <input type="checkbox" id="fieldShowInlineFolder" checked>
+              <span>แสดงไฟล์ทั้งหมดในโฟลเดอร์นี้บนหน้าเว็บหลักทันที</span>
+            </label>
+            <div class="field">
+              <label for="fieldFolderView">รูปแบบการแสดงผลเริ่มต้น</label>
+              <select id="fieldFolderView">
+                <option value="grid">มุมมองตารางรูปภาพ (Grid)</option>
+                <option value="list">มุมมองรายการไฟล์ (List)</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-grid form-grid-2">
@@ -1749,6 +1853,9 @@
         fieldGalleryFiles: document.getElementById('fieldGalleryFiles'),
         galleryThumbsPreview: document.getElementById('galleryThumbsPreview'),
         detectedServiceBadge: document.getElementById('detectedServiceBadge'),
+        driveFolderOptions: document.getElementById('driveFolderOptions'),
+        fieldShowInlineFolder: document.getElementById('fieldShowInlineFolder'),
+        fieldFolderView: document.getElementById('fieldFolderView'),
         // Detail Modal
         detailModalBackdrop: document.getElementById('detailModalBackdrop'),
         detailModalTitle: document.getElementById('detailModalTitle'),
@@ -1908,10 +2015,36 @@
           if (!u.hostname.includes('drive.google.com')) return null;
           const m1 = u.pathname.match(/\/file\/d\/([^/]+)/);
           if (m1) return m1[1];
-          const idParam = u.searchParams.get('id');
-          if (idParam) return idParam;
+          if (!u.pathname.includes('/folders/') && !u.pathname.includes('embeddedfolderview')) {
+            const idParam = u.searchParams.get('id');
+            if (idParam) return idParam;
+          }
         } catch (e) {}
         return null;
+      }
+
+      function extractDriveFolderId(url) {
+        try {
+          const u = new URL(url);
+          if (!u.hostname.includes('drive.google.com')) return null;
+          const m = u.pathname.match(/\/folders\/([^/?#]+)/);
+          if (m) return m[1];
+          if (u.pathname.includes('embeddedfolderview')) {
+            const idParam = u.searchParams.get('id');
+            if (idParam) return idParam;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function buildDriveFolderEmbedUrl(url, folderId, viewMode) {
+        try {
+          const u = new URL(url);
+          const mode = viewMode === 'list' ? 'list' : 'grid';
+          return u.origin + '/embeddedfolderview?id=' + encodeURIComponent(folderId) + '#' + mode;
+        } catch (e) {
+          return '';
+        }
       }
 
       function detectGoogleService(url) {
@@ -1923,11 +2056,20 @@
             return { name: 'YouTube', type: 'youtube', id: extractYouTubeId(url) };
           }
           if (host.includes('drive.google.com')) {
-            const isFolder = u.pathname.includes('/folders/');
+            const folderId = extractDriveFolderId(url);
+            if (folderId) {
+              return {
+                name: 'Google Drive (โฟลเดอร์)',
+                type: 'drive-folder',
+                id: folderId,
+                origin: u.origin
+              };
+            }
             return {
-              name: isFolder ? 'Google Drive (โฟลเดอร์)' : 'Google Drive',
-              type: isFolder ? 'drive-folder' : 'drive-file',
-              id: isFolder ? null : extractDriveFileId(url)
+              name: 'Google Drive',
+              type: 'drive-file',
+              id: extractDriveFileId(url),
+              origin: u.origin
             };
           }
           if (host.includes('photos.google.com') || host.includes('photos.app.goo.gl')) {
@@ -1952,15 +2094,20 @@
       function resolveThumbnailUrl(item) {
         if (item.coverUrl) {
           const driveCoverId = extractDriveFileId(item.coverUrl);
-          if (driveCoverId) return 'about:invalid#zPythonSafez' + encodeURIComponent(driveCoverId) + '&sz=w800';
+          if (driveCoverId) {
+            try {
+              const cu = new URL(item.coverUrl);
+              return cu.origin + '/thumbnail?id=' + encodeURIComponent(driveCoverId) + '&sz=w800';
+            } catch (e) {}
+          }
           return item.coverUrl;
         }
         const svc = detectGoogleService(item.url);
         if (svc.type === 'youtube' && svc.id) {
           return 'about:invalid#zPythonSafez' + encodeURIComponent(svc.id) + '/hqdefault.jpg';
         }
-        if (svc.type === 'drive-file' && svc.id) {
-          return 'about:invalid#zPythonSafez' + encodeURIComponent(svc.id) + '&sz=w800';
+        if (svc.type === 'drive-file' && svc.id && svc.origin) {
+          return svc.origin + '/thumbnail?id=' + encodeURIComponent(svc.id) + '&sz=w800';
         }
         if (/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(item.url || '')) {
           return item.url;
@@ -2184,6 +2331,42 @@
             adminHtml = '<button type="button" class="btn btn-ghost" data-action="qr" data-id="' + escapeHtml(item.id) + '">QR Code</button>';
           }
 
+          if (svc.type === 'drive-folder' && svc.id && !locked && item.showInlineFolder !== false) {
+            const viewMode = item.folderView === 'list' ? 'list' : 'grid';
+            const embedUrl = buildDriveFolderEmbedUrl(item.url, svc.id, viewMode);
+            return (
+              '<article class="drive-folder-card">' +
+                '<div class="drive-folder-head">' +
+                  '<div class="drive-folder-info">' +
+                    '<div class="card-tags">' +
+                      '<span class="chip chip-' + escapeHtml(item.category) + '">' + escapeHtml(categoryLabel(item.category)) + '</span>' +
+                      '<span class="chip chip-service">' + escapeHtml(svc.name) + '</span>' +
+                      codeTagHtml +
+                    '</div>' +
+                    '<h3 class="card-title" data-action="view" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(item.title) + '</h3>' +
+                    (metaParts.length ? '<div class="card-meta">' + metaParts.join('') + '</div>' : '') +
+                    (item.description ? '<p class="card-desc">' + escapeHtml(item.description) + '</p>' : '') +
+                  '</div>' +
+                  '<div class="drive-folder-controls">' +
+                    '<div class="drive-view-toggle" role="group" aria-label="สลับมุมมองโฟลเดอร์">' +
+                      '<button type="button" class="drive-view-btn' + (viewMode === 'grid' ? ' active' : '') + '" data-action="folder-view" data-view="grid" data-id="' + escapeHtml(item.id) + '">ตาราง</button>' +
+                      '<button type="button" class="drive-view-btn' + (viewMode === 'list' ? ' active' : '') + '" data-action="folder-view" data-view="list" data-id="' + escapeHtml(item.id) + '">รายการ</button>' +
+                    '</div>' +
+                    '<a class="btn btn-secondary btn-sm" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener">เปิดใน Drive</a>' +
+                    adminHtml +
+                  '</div>' +
+                '</div>' +
+                '<div class="drive-folder-frame-wrap">' +
+                  '<iframe src="' + escapeHtml(embedUrl) + '" title="' + escapeHtml(item.title) + '" loading="lazy"></iframe>' +
+                '</div>' +
+                '<div class="drive-folder-note">' +
+                  '<span>แสดงไฟล์ทั้งหมดจากโฟลเดอร์ Google Drive (ต้องตั้งค่าแชร์โฟลเดอร์เป็น "ทุกคนที่มีลิงก์")</span>' +
+                  '<button type="button" class="btn btn-ghost btn-sm" data-action="view" data-id="' + escapeHtml(item.id) + '">เปิดดูแบบเต็มหน้าต่าง</button>' +
+                '</div>' +
+              '</article>'
+            );
+          }
+
           return (
             '<article class="media-card">' +
               '<div class="card-thumb" data-action="view" data-id="' + escapeHtml(item.id) + '">' + thumbHtml + '</div>' +
@@ -2271,10 +2454,17 @@
         const val = el.fieldUrl.value.trim();
         if (!val) {
           el.detectedServiceBadge.classList.add('hidden');
+          el.driveFolderOptions.classList.add('hidden');
           return;
         }
         const svc = detectGoogleService(val);
-        el.detectedServiceBadge.textContent = 'ตรวจพบบริการ: ' + svc.name;
+        if (svc.type === 'drive-folder' && svc.id) {
+          el.detectedServiceBadge.textContent = 'ตรวจพบบริการ: ' + svc.name + ' — พร้อมแสดงทั้งโฟลเดอร์บนหน้าเว็บ';
+          el.driveFolderOptions.classList.remove('hidden');
+        } else {
+          el.detectedServiceBadge.textContent = 'ตรวจพบบริการ: ' + svc.name;
+          el.driveFolderOptions.classList.add('hidden');
+        }
         el.detectedServiceBadge.classList.remove('hidden');
       }
 
@@ -2321,6 +2511,9 @@
         el.fieldId.value = '';
         el.fieldAccessCode.value = '';
         el.fieldCodeLocked.checked = false;
+        el.fieldShowInlineFolder.checked = true;
+        el.fieldFolderView.value = 'grid';
+        el.driveFolderOptions.classList.add('hidden');
         state.draftGalleryPhotos = [];
         renderDraftGalleryThumbs();
         el.itemFormError.classList.remove('visible');
@@ -2343,6 +2536,8 @@
         el.fieldDesc.value = item.description || '';
         el.fieldAccessCode.value = item.accessCode || '';
         el.fieldCodeLocked.checked = Boolean(item.codeLocked);
+        el.fieldShowInlineFolder.checked = item.showInlineFolder !== false;
+        el.fieldFolderView.value = item.folderView === 'list' ? 'list' : 'grid';
         state.draftGalleryPhotos = Array.isArray(item.galleryPhotos) ? item.galleryPhotos.slice() : [];
         renderDraftGalleryThumbs();
         el.itemFormError.classList.remove('visible');
@@ -2388,6 +2583,8 @@
           description: el.fieldDesc.value.trim(),
           accessCode: finalCode,
           codeLocked: codeLocked,
+          showInlineFolder: Boolean(el.fieldShowInlineFolder.checked),
+          folderView: el.fieldFolderView.value === 'list' ? 'list' : 'grid',
           galleryPhotos: state.draftGalleryPhotos.slice()
         };
 
@@ -2418,15 +2615,31 @@
         el.detailModalTitle.textContent = item.title;
 
         let previewHtml = '';
-        if (svc.type === 'youtube' && svc.id) {
+        if (svc.type === 'drive-folder' && svc.id) {
+          const mode = item.folderView === 'list' ? 'list' : 'grid';
+          const folderEmbed = buildDriveFolderEmbedUrl(item.url, svc.id, mode);
+          previewHtml =
+            '<div style="display:flex; flex-direction:column; gap:8px;">' +
+              '<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">' +
+                '<span style="font-size:13px; color:var(--muted);">แสดงไฟล์ทั้งหมดในโฟลเดอร์ Google Drive (ตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์")</span>' +
+                '<div class="drive-view-toggle" role="group" aria-label="สลับมุมมองโฟลเดอร์">' +
+                  '<button type="button" class="drive-view-btn' + (mode === 'grid' ? ' active' : '') + '" id="btnDetailFolderGrid">ตาราง</button>' +
+                  '<button type="button" class="drive-view-btn' + (mode === 'list' ? ' active' : '') + '" id="btnDetailFolderList">รายการ</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="drive-folder-frame-wrap" style="border:1px solid var(--border); border-radius:var(--radius); overflow:hidden;">' +
+                '<iframe id="detailFolderIframe" src="' + escapeHtml(folderEmbed) + '" title="' + escapeHtml(item.title) + '"></iframe>' +
+              '</div>' +
+            '</div>';
+        } else if (svc.type === 'youtube' && svc.id) {
           previewHtml =
             '<div class="preview-frame-wrap">' +
               '<iframe src="about:invalid#zPythonSafez' + encodeURIComponent(svc.id) + '" title="' + escapeHtml(item.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
             '</div>';
-        } else if (svc.type === 'drive-file' && svc.id) {
+        } else if (svc.type === 'drive-file' && svc.id && svc.origin) {
           previewHtml =
             '<div class="preview-frame-wrap">' +
-              '<iframe src="about:invalid#zPythonSafez' + encodeURIComponent(svc.id) + '/preview" title="' + escapeHtml(item.title) + '" allow="autoplay"></iframe>' +
+              '<iframe src="' + escapeHtml(svc.origin + '/file/d/' + encodeURIComponent(svc.id) + '/preview') + '" title="' + escapeHtml(item.title) + '" allow="autoplay"></iframe>' +
             '</div>';
         } else {
           const thumbUrl = resolveThumbnailUrl(item);
@@ -2495,6 +2708,22 @@
             closeModal(el.detailModalBackdrop);
             openFaceSearchModal(item.id);
           });
+        }
+
+        const btnGrid = document.getElementById('btnDetailFolderGrid');
+        const btnList = document.getElementById('btnDetailFolderList');
+        const detailIframe = document.getElementById('detailFolderIframe');
+        if (btnGrid && btnList && detailIframe && svc.type === 'drive-folder' && svc.id) {
+          const setModalFolderView = function (mode) {
+            item.folderView = mode;
+            saveToStorage();
+            detailIframe.src = buildDriveFolderEmbedUrl(item.url, svc.id, mode);
+            btnGrid.classList.toggle('active', mode === 'grid');
+            btnList.classList.toggle('active', mode === 'list');
+            renderGrid();
+          };
+          btnGrid.addEventListener('click', function () { setModalFolderView('grid'); });
+          btnList.addEventListener('click', function () { setModalFolderView('list'); });
         }
 
         openModal(el.detailModalBackdrop);
@@ -3363,6 +3592,14 @@
 
         if (action === 'view') {
           openDetailModal(id);
+        } else if (action === 'folder-view') {
+          const viewMode = target.getAttribute('data-view') === 'list' ? 'list' : 'grid';
+          const found = state.items.find(function (x) { return x.id === id; });
+          if (found) {
+            found.folderView = viewMode;
+            saveToStorage();
+            renderGrid();
+          }
         } else if (action === 'qr') {
           openQrModal(id);
         } else if (action === 'edit') {
