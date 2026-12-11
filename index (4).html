@@ -1,0 +1,3416 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediaHub — จัดการรูปภาพ วิดีโอ และงานอีเวนต์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --ink: #111827;
+      --ink-secondary: #374151;
+      --muted: #6b7280;
+      --brand: #1d4ed8;
+      --brand-hover: #1e40af;
+      --brand-soft: #eff6ff;
+      --brand-ink: #ffffff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+      --shadow: 0 4px 12px rgba(17, 24, 39, 0.06), 0 1px 3px rgba(17, 24, 39, 0.04);
+      --shadow-lg: 0 20px 40px rgba(17, 24, 39, 0.14);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: "Noto Sans Thai", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Header Shell */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: var(--brand-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4) var(--space-8);
+    }
+
+    /* Shared View Banner */
+    .shared-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      background: var(--brand-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-5);
+      font-size: 14px;
+    }
+
+    .shared-banner.visible {
+      display: flex;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+
+    @media (min-width: 768px) {
+      .controls-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .filter-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .filter-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .search-box {
+        width: 300px;
+      }
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Media Grid */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: var(--space-5);
+    }
+
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .media-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      border-color: var(--border-strong);
+    }
+
+    .card-thumb {
+      position: relative;
+      height: 176px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      color: var(--muted);
+      padding: var(--space-4);
+      text-align: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .thumb-placeholder.cat-photo {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      color: #1d4ed8;
+    }
+
+    .thumb-placeholder.cat-video {
+      background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%);
+      color: #dc2626;
+    }
+
+    .thumb-placeholder.cat-event {
+      background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+      color: #15803d;
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(17, 24, 39, 0.22);
+      transition: background 0.15s ease;
+    }
+
+    .card-thumb:hover .play-overlay {
+      background: rgba(17, 24, 39, 0.34);
+    }
+
+    .play-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-body {
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      flex: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .chip-photo {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .chip-video {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .chip-event {
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .chip-service {
+      background: var(--bg);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 2px 0 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .card-title:hover {
+      color: var(--brand);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      padding: var(--space-3) var(--space-4);
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .card-admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8) var(--space-6);
+      text-align: center;
+      max-width: 600px;
+      margin: var(--space-6) auto;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      margin: 0 auto var(--space-4);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 var(--space-2);
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      margin: 0 auto var(--space-6);
+      font-size: 14.5px;
+      color: var(--muted);
+      max-width: 460px;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-3);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal.modal-lg {
+      max-width: 780px;
+    }
+
+    .modal-header {
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .icon-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .icon-close:hover {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: var(--space-6);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .modal-footer {
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 560px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .field-hint {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .detected-service {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .form-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: var(--space-3);
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .form-error.visible {
+      display: block;
+    }
+
+    .inline-status {
+      padding: var(--space-3);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      display: none;
+    }
+
+    .inline-status.success {
+      display: block;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .inline-status.error {
+      display: block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    /* Preview Embed in Detail Modal */
+    .preview-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #0f172a;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .preview-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .preview-img-wrap {
+      width: 100%;
+      max-height: 420px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-img-wrap img {
+      max-width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .detail-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .detail-desc {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      white-space: pre-line;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* Modal Tabs (Share / Sync / Hosting) */
+    .modal-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--space-6);
+      gap: var(--space-4);
+      background: var(--surface-subtle);
+      overflow-x: auto;
+    }
+
+    .modal-tab {
+      border: 0;
+      background: transparent;
+      padding: 12px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .modal-tab.active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .info-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .info-box h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .info-box p, .info-box ol {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .info-box ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .copy-row {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .copy-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: #e5e7eb;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    .host-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+
+    .host-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      background: var(--surface);
+    }
+
+    .host-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .host-card h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .host-tag {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .confirm-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    /* Controls right group (search + quick tools) */
+    .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      width: 100%;
+    }
+
+    @media (min-width: 768px) {
+      .controls-right {
+        width: auto;
+        justify-content: flex-end;
+      }
+    }
+
+    /* Access code & lock styles */
+    .chip-code {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #fde68a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+    }
+
+    .chip-locked {
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid var(--border-strong);
+    }
+
+    .locked-thumb {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      color: #4b5563;
+      text-align: center;
+      padding: var(--space-4);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--brand);
+    }
+
+    /* QR Code Modal */
+    .qr-card-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+      text-align: center;
+    }
+
+    .qr-box {
+      padding: 18px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 220px;
+      min-height: 220px;
+    }
+
+    .qr-box svg {
+      width: 200px;
+      height: 200px;
+      display: block;
+    }
+
+    .qr-code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    /* Gallery upload preview in Add/Edit modal */
+    .gallery-thumbs-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .gallery-thumb-item {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .gallery-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-thumb-remove {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(17, 24, 39, 0.78);
+      color: #ffffff;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Detail modal photo gallery */
+    .detail-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .detail-gallery-item {
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .detail-gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Face Search Modal */
+    .face-input-panel {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      text-align: center;
+    }
+
+    .face-selfie-preview {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .camera-video {
+      width: 100%;
+      max-width: 320px;
+      border-radius: var(--radius);
+      background: #0f172a;
+      display: block;
+    }
+
+    .face-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: var(--space-3);
+    }
+
+    .face-match-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .face-match-img-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .face-match-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .match-score-pill {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(17, 24, 39, 0.84);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .face-match-info {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .face-match-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <path d="M21 15l-5-5L5 21"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="workspaceTitle">MediaHub</h1>
+          <p id="workspaceSubtitle">ศูนย์รวมรูปภาพ วิดีโอ และงานอีเวนต์ เชื่อมต่อ Google Services</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="group" aria-label="สลับโหมดการแสดงผล">
+          <button type="button" class="mode-btn active" id="btnModeAdmin">จัดการ</button>
+          <button type="button" class="mode-btn" id="btnModePublic">มุมมองผู้ชม</button>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnOpenShare">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          แชร์ &amp; Google Sync
+        </button>
+        <button type="button" class="btn btn-primary" id="btnAddItem">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          เพิ่มรายการ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="shared-banner" id="sharedBanner">
+      <span>คุณกำลังดูข้อมูลจากลิงก์แชร์แบบอ่านอย่างเดียว</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnSaveSharedLocal">คัดลอกมาจัดการในเครื่องนี้</button>
+    </div>
+
+    <section class="controls-bar" aria-label="ตัวกรองและการค้นหา">
+      <div class="filter-tabs" role="tablist" aria-label="หมวดหมู่">
+        <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">ทั้งหมด</button>
+        <button type="button" class="filter-tab" data-filter="photo" role="tab" aria-selected="false">รูปภาพ</button>
+        <button type="button" class="filter-tab" data-filter="video" role="tab" aria-selected="false">วิดีโอ</button>
+        <button type="button" class="filter-tab" data-filter="event" role="tab" aria-selected="false">งานอีเวนต์</button>
+      </div>
+
+      <div class="controls-right">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnOpenCodeAccess">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          เข้าชมด้วยรหัสงาน
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnOpenFaceSearch">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+            <path d="M7 18a5 5 0 0 1 10 0"></path>
+          </svg>
+          ค้นหาใบหน้าของฉัน
+        </button>
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="ค้นหาชื่องาน สถานที่ หรือรายละเอียด..." aria-label="ค้นหารายการ">
+        </div>
+      </div>
+    </section>
+
+    <section id="mediaGrid" class="media-grid" aria-live="polite"></section>
+
+    <section id="emptyState" class="empty-state hidden">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <h2 id="emptyTitle">ยังไม่มีรายการสื่อหรืออีเวนต์</h2>
+      <p id="emptyDesc">เริ่มต้นโดยเพิ่มลิงก์รูปภาพจาก Google Drive / Google Photos, วิดีโอจาก YouTube / Drive หรือรายละเอียดงานอีเวนต์พร้อมลิงก์ Google Calendar</p>
+      <div class="empty-actions" id="emptyActions">
+        <button type="button" class="btn btn-primary" id="btnEmptyAdd">+ เพิ่มรายการแรก</button>
+        <button type="button" class="btn btn-secondary" id="btnEmptyGuide">เชื่อม Google Sheets / วิธีขึ้นโฮสต์ฟรี</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-backdrop" id="itemModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="itemModalTitle">เพิ่มรายการใหม่</h2>
+        <button type="button" class="icon-close" data-close="itemModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="itemForm">
+        <div class="modal-body">
+          <div class="form-error" id="itemFormError"></div>
+          <input type="hidden" id="fieldId">
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="fieldCategory">ประเภท *</label>
+              <select id="fieldCategory" required>
+                <option value="photo">รูปภาพ / อัลบั้ม</option>
+                <option value="video">วิดีโอ</option>
+                <option value="event">งานอีเวนต์</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fieldDate">วันที่จัดงาน / วันที่ถ่าย</label>
+              <input type="date" id="fieldDate">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fieldTitle">ชื่องาน / ชื่อรายการ *</label>
+            <input type="text" id="fieldTitle" placeholder="เช่น อัลบั้มภาพงานเปิดตัวสินค้า หรือ วิดีโอไฮไลต์งานประจำปี" required>
+          </div>
+
+          <div class="field">
+            <label for="fieldUrl">ลิงก์ Google Service หรือลิงก์หลัก *</label>
+            <input type="url" id="fieldUrl" placeholder="วางลิงก์ Google Drive, Google Photos, YouTube, Google Calendar ฯลฯ" required>
+            <div id="detectedServiceBadge" class="detected-service hidden"></div>
+            <span class="field-hint">รองรับพรีวิวอัตโนมัติสำหรับลิงก์ YouTube และไฟล์ Google Drive (ตั้งค่าแชร์แบบ "ทุกคนที่มีลิงก์")</span>
+          </div>
+
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="fieldLocation">สถานที่ / ลูกค้า</label>
+              <input type="text" id="fieldLocation" placeholder="เช่น ศูนย์ประชุม หรือ ชื่อโปรเจกต์">
+            </div>
+            <div class="field">
+              <label for="fieldCover">ลิงก์ภาพปก (ไม่บังคับ)</label>
+              <input type="url" id="fieldCover" placeholder="ลิงก์รูปภาพ หรือ ลิงก์ไฟล์รูปใน Google Drive">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fieldDesc">รายละเอียดเพิ่มเติม</label>
+            <textarea id="fieldDesc" rows="3" placeholder="บันทึกสั้นๆ สำหรับทีมงานหรือผู้ชม เช่น รหัสอัลบั้ม กำหนดการ หรือหมายเหตุ"></textarea>
+          </div>
+
+          <div class="info-box">
+            <h3>รหัสเข้าชมงาน &amp; QR Code</h3>
+            <div class="field">
+              <label for="fieldAccessCode">รหัสงานสำหรับเข้าชม (ไม่บังคับ)</label>
+              <div class="copy-row">
+                <input type="text" id="fieldAccessCode" placeholder="เช่น EVENT26 หรือกดสุ่มรหัสอัตโนมัติ" style="background:var(--surface); color:var(--ink); text-transform:uppercase;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnGenAccessCode">สุ่มรหัส</button>
+              </div>
+              <span class="field-hint">ผู้ชมสามารถสแกน QR Code หรือกรอกรหัสนี้เพื่อเปิดดูงานนี้ได้ทันที</span>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="fieldCodeLocked">
+              <span>ซ่อนรายละเอียดในมุมมองผู้ชมจนกว่าจะกรอกรหัสงานให้ถูกต้อง</span>
+            </label>
+          </div>
+
+          <div class="info-box">
+            <h3>รูปภาพในงาน (สำหรับระบบค้นหาใบหน้า)</h3>
+            <div class="field">
+              <label for="fieldGalleryFiles">อัปโหลดรูปภาพในงานจากเครื่อง (เลือกได้หลายรูป)</label>
+              <input type="file" id="fieldGalleryFiles" accept="image/*" multiple>
+              <span class="field-hint">รูปจะถูกย่อขนาดเก็บไว้ในเบราว์เซอร์เพื่อใช้เปรียบเทียบและค้นหาใบหน้าโดยไม่ต้องอัปโหลดขึ้นเซิร์ฟเวอร์</span>
+            </div>
+            <div id="galleryThumbsPreview" class="gallery-thumbs-preview hidden"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="itemModalBackdrop">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitItem">บันทึกรายการ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Preview Modal -->
+  <div class="modal-backdrop" id="detailModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="detailModalTitle">รายละเอียด</h2>
+        <button type="button" class="icon-close" data-close="detailModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer" id="detailModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Share, Google Sync & Hosting Modal -->
+  <div class="modal-backdrop" id="shareModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="shareModalTitle">แชร์ เชื่อม Google Services &amp; ขึ้นโฮสต์ฟรี</h2>
+        <button type="button" class="icon-close" data-close="shareModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab active" data-tab="tabShare" role="tab">แชร์ให้ผู้อื่นดู</button>
+        <button type="button" class="modal-tab" data-tab="tabSheets" role="tab">เชื่อมต่อ Google Sheets</button>
+        <button type="button" class="modal-tab" data-tab="tabHosting" role="tab">วิธีขึ้นโฮสต์ฟรี</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: Share -->
+        <div class="tab-panel active" id="tabShare">
+          <div class="info-box">
+            <h3>ตั้งค่าชื่อหน้าเว็บ / แบรนด์ของคุณ</h3>
+            <div class="form-grid form-grid-2">
+              <div class="field">
+                <label for="inputBrandTitle">ชื่อหน้าเว็บ</label>
+                <input type="text" id="inputBrandTitle" placeholder="เช่น Studio MediaHub">
+              </div>
+              <div class="field">
+                <label for="inputBrandSubtitle">คำอธิบายสั้นๆ</label>
+                <input type="text" id="inputBrandSubtitle" placeholder="เช่น รวมผลงานภาพ วิดีโอ และอีเวนต์">
+              </div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnSaveBranding">บันทึกชื่อหน้าเว็บ</button>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <h3>สร้างลิงก์แชร์สำหรับผู้ชม (ไม่ต้องใช้เซิร์ฟเวอร์)</h3>
+            <p>เมื่อนำเว็บแอปนี้ขึ้นโฮสต์แล้ว คุณสามารถคัดลอกลิงก์ด้านล่างส่งให้ลูกค้าหรือทีมงานเปิดดูรายการทั้งหมดในโหมดอ่านอย่างเดียวได้ทันที</p>
+            <div class="copy-row">
+              <input type="text" id="shareUrlInput" readonly aria-label="ลิงก์สำหรับแชร์">
+              <button type="button" class="btn btn-primary btn-sm" id="btnCopyShareUrl">คัดลอกลิงก์</button>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <h3>สำรอง / ย้ายข้อมูล (JSON)</h3>
+            <p>คัดลอกข้อความ JSON ด้านล่างเพื่อเก็บสำรอง หรือวาง JSON เดิมเพื่อนำเข้าข้อมูลกลับมา</p>
+            <textarea id="jsonBackupArea" rows="4" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; font-family:monospace; font-size:12px;"></textarea>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopyJson">คัดลอก JSON</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnImportJson">นำเข้าจาก JSON</button>
+            </div>
+            <div id="jsonStatus" class="inline-status"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Google Sheets Sync -->
+        <div class="tab-panel" id="tabSheets">
+          <div class="info-box">
+            <h3>ใช้ Google Sheets เป็นฐานข้อมูลฟรี</h3>
+            <p>จัดการรายการรูปภาพ วิดีโอ และอีเวนต์ทั้งหมดบน Google Sheets แล้วดึงมาแสดงในเว็บแอปนี้อัตโนมัติ เหมาะสำหรับทีมที่ทำงานร่วมกันหลายคน</p>
+            <ol>
+              <li>สร้าง Google Sheet และตั้งชื่อคอลัมน์แถวแรกเป็น: <span class="code-inline">title,category,date,location,url,coverUrl,description</span></li>
+              <li>ในคอลัมน์ <span class="code-inline">category</span> ให้ใส่เป็น <span class="code-inline">photo</span>, <span class="code-inline">video</span> หรือ <span class="code-inline">event</span></li>
+              <li>ไปที่เมนู <strong>ไฟล์ &gt; แชร์ &gt; เผยแพร่ไปยังเว็บ</strong> เลือกชีตและรูปแบบเป็น <strong>ค่าที่คั่นด้วยจุลภาค (.csv)</strong> แล้วคัดลอกลิงก์มาวางด้านล่าง</li>
+            </ol>
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopyCsvHeader">คัดลอกหัวตาราง (CSV Header)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="sheetCsvUrl">ลิงก์ Google Sheets CSV ที่เผยแพร่แล้ว</label>
+            <div class="copy-row">
+              <input type="url" id="sheetCsvUrl" placeholder="about:invalid#zPythonSafez">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSyncSheet">ดึงข้อมูลตอนนี้</button>
+            </div>
+          </div>
+          <div id="sheetSyncStatus" class="inline-status"></div>
+        </div>
+
+        <!-- Tab 3: Free Hosting Guide -->
+        <div class="tab-panel" id="tabHosting">
+          <p style="margin:0; font-size:14px; color:var(--ink-secondary);">เว็บแอปนี้ถูกออกแบบให้เป็นไฟล์เดียว (<span class="code-inline">index.html</span>) ไม่ต้องมีเซิร์ฟเวอร์หลังบ้าน จึงสามารถขึ้นโฮสต์ฟรีได้หลายแห่งโดยไม่มีค่าใช้จ่ายรายเดือน:</p>
+          <div class="host-cards">
+            <div class="host-card">
+              <div class="host-card-head">
+                <h4>1. Vercel</h4>
+                <span class="host-tag">เร็วมาก — ได้ลิงก์ .vercel.app ฟรี</span>
+              </div>
+              <ol style="margin:0; padding-left:20px; font-size:13.5px; color:var(--ink-secondary); display:flex; flex-direction:column; gap:4px;">
+                <li>ดาวน์โหลดไฟล์ <span class="code-inline">index.html</span> ของเว็บแอปนี้เก็บไว้ในโฟลเดอร์ หรืออัปโหลดขึ้น GitHub Repository</li>
+                <li>วิธีที่ 1 (ผ่าน GitHub): เข้า <strong>Vercel</strong> กด <strong>Add New &gt; Project</strong> เลือก Repository ของคุณ (Framework Preset: <span class="code-inline">Other</span>) แล้วกด <strong>Deploy</strong></li>
+                <li>วิธีที่ 2 (ผ่านเครื่องโดยตรง): เปิด Terminal ในโฟลเดอร์ที่มี <span class="code-inline">index.html</span> แล้วพิมพ์คำสั่ง <span class="code-inline">npx vercel --prod</span> เพื่อขึ้นออนไลน์ทันที</li>
+              </ol>
+            </div>
+
+            <div class="host-card">
+              <div class="host-card-head">
+                <h4>2. GitHub Pages</h4>
+                <span class="host-tag">แนะนำ — ฟรีถาวร</span>
+              </div>
+              <ol style="margin:0; padding-left:20px; font-size:13.5px; color:var(--ink-secondary); display:flex; flex-direction:column; gap:4px;">
+                <li>ดาวน์โหลดไฟล์ <span class="code-inline">index.html</span> ของเว็บแอปนี้เก็บไว้ในเครื่อง</li>
+                <li>สร้าง Repository ใหม่บน GitHub (ตั้งเป็น Public) แล้วอัปโหลดไฟล์ <span class="code-inline">index.html</span></li>
+                <li>ไปที่ <strong>Settings &gt; Pages</strong> เลือก Branch เป็น <span class="code-inline">main</span> แล้วกด Save จะได้ลิงก์ใช้งานทันที</li>
+              </ol>
+            </div>
+
+            <div class="host-card">
+              <div class="host-card-head">
+                <h4>3. Cloudflare Pages</h4>
+                <span class="host-tag">เร็วมาก &amp; ไม่จำกัดทราฟฟิก</span>
+              </div>
+              <ol style="margin:0; padding-left:20px; font-size:13.5px; color:var(--ink-secondary); display:flex; flex-direction:column; gap:4px;">
+                <li>นำไฟล์ <span class="code-inline">index.html</span> ใส่ไว้ในโฟลเดอร์เปล่า 1 โฟลเดอร์</li>
+                <li>เข้าเมนู <strong>Workers &amp; Pages &gt; Create &gt; Pages &gt; Direct Upload</strong></li>
+                <li>ลากโฟลเดอร์วางแล้วกด Deploy จะได้ลิงก์ <span class="code-inline">.pages.dev</span> พร้อมใช้งานทันที</li>
+              </ol>
+            </div>
+
+            <div class="host-card">
+              <div class="host-card-head">
+                <h4>4. Netlify Drop</h4>
+                <span class="host-tag">ง่ายที่สุดใน 30 วินาที</span>
+              </div>
+              <ol style="margin:0; padding-left:20px; font-size:13.5px; color:var(--ink-secondary); display:flex; flex-direction:column; gap:4px;">
+                <li>นำไฟล์ <span class="code-inline">index.html</span> ใส่ไว้ในโฟลเดอร์</li>
+                <li>เปิดหน้า <strong>Netlify Drop</strong> แล้วลากโฟลเดอร์วางบนหน้าเว็บ ระบบจะสร้างลิงก์ออนไลน์ให้ทันที</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="shareModalBackdrop">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div class="modal-backdrop" id="qrModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="qrModalTitle">QR Code &amp; รหัสเข้าชมงาน</h2>
+        <button type="button" class="icon-close" data-close="qrModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-card-wrap">
+          <h3 id="qrItemTitle" style="margin:0; font-size:17px;"></h3>
+          <div id="qrBox" class="qr-box" aria-label="QR Code ของงาน"></div>
+          <div id="qrCodePillWrap" class="hidden">
+            <div style="font-size:12.5px; color:var(--muted); margin-bottom:4px;">รหัสเข้าชมงาน (Event Code)</div>
+            <div class="qr-code-pill" id="qrCodePill"></div>
+          </div>
+          <p id="qrHintText" style="margin:0; font-size:13.5px; color:var(--muted); max-width:440px;">สแกน QR Code นี้ด้วยกล้องมือถือ หรือกรอกรหัสงานในปุ่ม "เข้าชมด้วยรหัสงาน" เพื่อเปิดดูรายละเอียดทันที</p>
+        </div>
+        <div class="field">
+          <label for="qrLinkInput">ลิงก์ตรงสำหรับเปิดงานนี้</label>
+          <div class="copy-row">
+            <input type="text" id="qrLinkInput" readonly aria-label="ลิงก์ตรงของงาน">
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyQrLink">คัดลอกลิงก์</button>
+          </div>
+        </div>
+        <div id="qrDownloadStatus" class="inline-status"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnDownloadQrPng">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          ดาวน์โหลดรูปภาพ QR Code (.png)
+        </button>
+        <button type="button" class="btn btn-secondary" data-close="qrModalBackdrop">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enter Event Access Code Modal -->
+  <div class="modal-backdrop" id="codeModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="codeModalTitle">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h2 id="codeModalTitle">เข้าชมด้วยรหัสงาน</h2>
+        <button type="button" class="icon-close" data-close="codeModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="codeAccessForm">
+        <div class="modal-body">
+          <div class="form-error" id="codeFormError"></div>
+          <div class="field">
+            <label for="inputEventCode">กรอกรหัสงานที่ได้รับจากผู้จัดงาน</label>
+            <input type="text" id="inputEventCode" placeholder="เช่น EVENT26 หรือ MH-4K8P" autocomplete="off" style="text-transform:uppercase; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:16px; letter-spacing:0.06em;" required>
+            <span class="field-hint" id="codeModalHint">หากงานถูกตั้งค่าซ่อนไว้ รหัสที่ถูกต้องจะปลดล็อกและเปิดดูรายละเอียดให้ทันที</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="codeModalBackdrop">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">เปิดดูงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Face Search Modal -->
+  <div class="modal-backdrop" id="faceModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="faceModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="faceModalTitle">ค้นหาใบหน้าของฉันในงาน</h2>
+        <button type="button" class="icon-close" data-close="faceModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="faceEventFilter">เลือกงานที่ต้องการค้นหารูป</label>
+          <select id="faceEventFilter"></select>
+        </div>
+
+        <div class="face-input-panel">
+          <img id="faceSelfiePreview" class="face-selfie-preview hidden" alt="ภาพใบหน้าอ้างอิง">
+          <video id="faceCameraVideo" class="camera-video hidden" autoplay playsinline muted></video>
+          <p id="faceInputHint" style="margin:0; font-size:14px; color:var(--ink-secondary); max-width:460px;">อัปโหลดรูปหน้าตรงของคุณ หรือเปิดกล้องถ่ายเซลฟี่ เพื่อค้นหารูปภาพที่คล้ายกันภายในงาน (ประมวลผลทั้งหมดบนอุปกรณ์ของคุณ ไม่ส่งรูปขึ้นเซิร์ฟเวอร์)</p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+              อัปโหลดรูปใบหน้า
+              <input type="file" id="faceSelfieFile" accept="image/*" class="hidden">
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnStartCamera">เปิดกล้องถ่ายเซลฟี่</button>
+            <button type="button" class="btn btn-primary btn-sm hidden" id="btnCaptureCamera">ถ่ายภาพเพื่อค้นหา</button>
+            <button type="button" class="btn btn-ghost hidden" id="btnStopCamera">ปิดกล้อง</button>
+          </div>
+          <div id="faceStatus" class="inline-status" style="width:100%; text-align:left;"></div>
+        </div>
+
+        <div id="faceResultsWrap" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <h3 id="faceResultsHeading" style="margin:0; font-size:15.5px;">ผลการค้นหา</h3>
+            <span style="font-size:12.5px; color:var(--muted);">เรียงตามค่าความคล้ายคลึงทางภาพบนอุปกรณ์</span>
+          </div>
+          <div id="faceResultsGrid" class="face-results-grid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="faceModalBackdrop">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'mediahub_workspace_v1';
+
+      const state = {
+        branding: {
+          title: 'MediaHub',
+          subtitle: 'ศูนย์รวมรูปภาพ วิดีโอ และงานอีเวนต์ เชื่อมต่อ Google Services'
+        },
+        items: [],
+        sheetCsvUrl: '',
+        filter: 'all',
+        search: '',
+        mode: 'admin', // 'admin' | 'public'
+        isSharedSession: false,
+        pendingDeleteId: null,
+        unlockedIds: [],
+        draftGalleryPhotos: [],
+        pendingUnlockItemId: null,
+        cameraStream: null,
+        lastSelfieDataUrl: null,
+        currentQrItemId: null
+      };
+
+      // DOM refs
+      const el = {
+        workspaceTitle: document.getElementById('workspaceTitle'),
+        workspaceSubtitle: document.getElementById('workspaceSubtitle'),
+        btnModeAdmin: document.getElementById('btnModeAdmin'),
+        btnModePublic: document.getElementById('btnModePublic'),
+        btnOpenShare: document.getElementById('btnOpenShare'),
+        btnAddItem: document.getElementById('btnAddItem'),
+        sharedBanner: document.getElementById('sharedBanner'),
+        btnSaveSharedLocal: document.getElementById('btnSaveSharedLocal'),
+        filterTabs: document.querySelectorAll('.filter-tab'),
+        searchInput: document.getElementById('searchInput'),
+        btnOpenCodeAccess: document.getElementById('btnOpenCodeAccess'),
+        btnOpenFaceSearch: document.getElementById('btnOpenFaceSearch'),
+        mediaGrid: document.getElementById('mediaGrid'),
+        emptyState: document.getElementById('emptyState'),
+        emptyTitle: document.getElementById('emptyTitle'),
+        emptyDesc: document.getElementById('emptyDesc'),
+        emptyActions: document.getElementById('emptyActions'),
+        btnEmptyAdd: document.getElementById('btnEmptyAdd'),
+        btnEmptyGuide: document.getElementById('btnEmptyGuide'),
+        // Item Modal
+        itemModalBackdrop: document.getElementById('itemModalBackdrop'),
+        itemModalTitle: document.getElementById('itemModalTitle'),
+        itemForm: document.getElementById('itemForm'),
+        itemFormError: document.getElementById('itemFormError'),
+        fieldId: document.getElementById('fieldId'),
+        fieldCategory: document.getElementById('fieldCategory'),
+        fieldDate: document.getElementById('fieldDate'),
+        fieldTitle: document.getElementById('fieldTitle'),
+        fieldUrl: document.getElementById('fieldUrl'),
+        fieldLocation: document.getElementById('fieldLocation'),
+        fieldCover: document.getElementById('fieldCover'),
+        fieldDesc: document.getElementById('fieldDesc'),
+        fieldAccessCode: document.getElementById('fieldAccessCode'),
+        btnGenAccessCode: document.getElementById('btnGenAccessCode'),
+        fieldCodeLocked: document.getElementById('fieldCodeLocked'),
+        fieldGalleryFiles: document.getElementById('fieldGalleryFiles'),
+        galleryThumbsPreview: document.getElementById('galleryThumbsPreview'),
+        detectedServiceBadge: document.getElementById('detectedServiceBadge'),
+        // Detail Modal
+        detailModalBackdrop: document.getElementById('detailModalBackdrop'),
+        detailModalTitle: document.getElementById('detailModalTitle'),
+        detailModalBody: document.getElementById('detailModalBody'),
+        detailModalFooter: document.getElementById('detailModalFooter'),
+        // Share Modal
+        shareModalBackdrop: document.getElementById('shareModalBackdrop'),
+        modalTabs: document.querySelectorAll('.modal-tab'),
+        tabPanels: document.querySelectorAll('.tab-panel'),
+        inputBrandTitle: document.getElementById('inputBrandTitle'),
+        inputBrandSubtitle: document.getElementById('inputBrandSubtitle'),
+        btnSaveBranding: document.getElementById('btnSaveBranding'),
+        shareUrlInput: document.getElementById('shareUrlInput'),
+        btnCopyShareUrl: document.getElementById('btnCopyShareUrl'),
+        jsonBackupArea: document.getElementById('jsonBackupArea'),
+        btnCopyJson: document.getElementById('btnCopyJson'),
+        btnImportJson: document.getElementById('btnImportJson'),
+        jsonStatus: document.getElementById('jsonStatus'),
+        sheetCsvUrl: document.getElementById('sheetCsvUrl'),
+        btnSyncSheet: document.getElementById('btnSyncSheet'),
+        btnCopyCsvHeader: document.getElementById('btnCopyCsvHeader'),
+        sheetSyncStatus: document.getElementById('sheetSyncStatus'),
+        // QR Modal
+        qrModalBackdrop: document.getElementById('qrModalBackdrop'),
+        qrItemTitle: document.getElementById('qrItemTitle'),
+        qrBox: document.getElementById('qrBox'),
+        qrCodePillWrap: document.getElementById('qrCodePillWrap'),
+        qrCodePill: document.getElementById('qrCodePill'),
+        qrLinkInput: document.getElementById('qrLinkInput'),
+        btnCopyQrLink: document.getElementById('btnCopyQrLink'),
+        btnDownloadQrPng: document.getElementById('btnDownloadQrPng'),
+        qrDownloadStatus: document.getElementById('qrDownloadStatus'),
+        // Code Access Modal
+        codeModalBackdrop: document.getElementById('codeModalBackdrop'),
+        codeAccessForm: document.getElementById('codeAccessForm'),
+        codeFormError: document.getElementById('codeFormError'),
+        inputEventCode: document.getElementById('inputEventCode'),
+        codeModalHint: document.getElementById('codeModalHint'),
+        // Face Search Modal
+        faceModalBackdrop: document.getElementById('faceModalBackdrop'),
+        faceEventFilter: document.getElementById('faceEventFilter'),
+        faceSelfiePreview: document.getElementById('faceSelfiePreview'),
+        faceCameraVideo: document.getElementById('faceCameraVideo'),
+        faceSelfieFile: document.getElementById('faceSelfieFile'),
+        btnStartCamera: document.getElementById('btnStartCamera'),
+        btnCaptureCamera: document.getElementById('btnCaptureCamera'),
+        btnStopCamera: document.getElementById('btnStopCamera'),
+        faceStatus: document.getElementById('faceStatus'),
+        faceResultsWrap: document.getElementById('faceResultsWrap'),
+        faceResultsHeading: document.getElementById('faceResultsHeading'),
+        faceResultsGrid: document.getElementById('faceResultsGrid')
+      };
+
+      // Storage helpers (safe in sandbox)
+      function saveToStorage() {
+        if (state.isSharedSession) return;
+        try {
+          const payload = {
+            branding: state.branding,
+            items: state.items,
+            sheetCsvUrl: state.sheetCsvUrl
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          // Best-effort persistence only
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.branding && parsed.branding.title) {
+              state.branding = {
+                title: String(parsed.branding.title),
+                subtitle: String(parsed.branding.subtitle || '')
+              };
+            }
+            if (Array.isArray(parsed.items)) {
+              state.items = parsed.items;
+            }
+            if (typeof parsed.sheetCsvUrl === 'string') {
+              state.sheetCsvUrl = parsed.sheetCsvUrl;
+            }
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      // Base64 UTF-8 encode/decode for shareable links
+      function encodeShareData(obj) {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodeShareData(encoded) {
+        let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      }
+
+      function checkSharedHash() {
+        try {
+          const hash = window.location.hash || '';
+          if (hash.startsWith('#share=')) {
+            const encoded = hash.slice('#share='.length);
+            const decoded = decodeShareData(encoded);
+            if (decoded && Array.isArray(decoded.items)) {
+              state.items = decoded.items;
+              if (decoded.branding && decoded.branding.title) {
+                state.branding = decoded.branding;
+              }
+              state.mode = 'public';
+              state.isSharedSession = true;
+              return true;
+            }
+          }
+        } catch (e) {
+          // Invalid hash ignored
+        }
+        return false;
+      }
+
+      // Google Service URL Parser
+      function extractYouTubeId(url) {
+        try {
+          const u = new URL(url);
+          if (u.hostname.includes('youtu.be')) {
+            return u.pathname.replace('/', '').split('/')[0] || null;
+          }
+          if (u.hostname.includes('youtube.com')) {
+            if (u.searchParams.get('v')) return u.searchParams.get('v');
+            const m = u.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/);
+            if (m) return m[2];
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function extractDriveFileId(url) {
+        try {
+          const u = new URL(url);
+          if (!u.hostname.includes('drive.google.com')) return null;
+          const m1 = u.pathname.match(/\/file\/d\/([^/]+)/);
+          if (m1) return m1[1];
+          const idParam = u.searchParams.get('id');
+          if (idParam) return idParam;
+        } catch (e) {}
+        return null;
+      }
+
+      function detectGoogleService(url) {
+        if (!url) return { name: 'ลิงก์ทั่วไป', type: 'generic' };
+        try {
+          const u = new URL(url);
+          const host = u.hostname.toLowerCase();
+          if (host.includes('youtube.com') || host.includes('youtu.be')) {
+            return { name: 'YouTube', type: 'youtube', id: extractYouTubeId(url) };
+          }
+          if (host.includes('drive.google.com')) {
+            const isFolder = u.pathname.includes('/folders/');
+            return {
+              name: isFolder ? 'Google Drive (โฟลเดอร์)' : 'Google Drive',
+              type: isFolder ? 'drive-folder' : 'drive-file',
+              id: isFolder ? null : extractDriveFileId(url)
+            };
+          }
+          if (host.includes('photos.google.com') || host.includes('photos.app.goo.gl')) {
+            return { name: 'Google Photos', type: 'photos' };
+          }
+          if (host.includes('calendar.google.com')) {
+            return { name: 'Google Calendar', type: 'calendar' };
+          }
+          if (host.includes('docs.google.com')) {
+            if (u.pathname.includes('/spreadsheets/')) return { name: 'Google Sheets', type: 'sheets' };
+            if (u.pathname.includes('/presentation/')) return { name: 'Google Slides', type: 'slides' };
+            if (u.pathname.includes('/forms/')) return { name: 'Google Forms', type: 'forms' };
+            return { name: 'Google Docs', type: 'docs' };
+          }
+          if (host.includes('meet.google.com')) {
+            return { name: 'Google Meet', type: 'meet' };
+          }
+        } catch (e) {}
+        return { name: 'ลิงก์ภายนอก', type: 'generic' };
+      }
+
+      function resolveThumbnailUrl(item) {
+        if (item.coverUrl) {
+          const driveCoverId = extractDriveFileId(item.coverUrl);
+          if (driveCoverId) return 'about:invalid#zPythonSafez' + encodeURIComponent(driveCoverId) + '&sz=w800';
+          return item.coverUrl;
+        }
+        const svc = detectGoogleService(item.url);
+        if (svc.type === 'youtube' && svc.id) {
+          return 'about:invalid#zPythonSafez' + encodeURIComponent(svc.id) + '/hqdefault.jpg';
+        }
+        if (svc.type === 'drive-file' && svc.id) {
+          return 'about:invalid#zPythonSafez' + encodeURIComponent(svc.id) + '&sz=w800';
+        }
+        if (/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(item.url || '')) {
+          return item.url;
+        }
+        return null;
+      }
+
+      function buildGoogleCalendarLink(item) {
+        const params = new URLSearchParams();
+        params.set('action', 'TEMPLATE');
+        params.set('text', item.title || 'Event');
+        if (item.date) {
+          const clean = item.date.replace(/-/g, '');
+          params.set('dates', clean + '/' + clean);
+        }
+        if (item.location) params.set('location', item.location);
+        const detailsParts = [];
+        if (item.description) detailsParts.push(item.description);
+        if (item.url) detailsParts.push('ลิงก์ที่เกี่ยวข้อง: ' + item.url);
+        if (detailsParts.length) params.set('details', detailsParts.join('\n\n'));
+        return 'about:invalid#zPythonSafez?' + params.toString();
+      }
+
+      function formatThaiDate(dateStr) {
+        if (!dateStr) return '';
+        try {
+          const d = new Date(dateStr + 'T00:00:00');
+          if (isNaN(d.getTime())) return dateStr;
+          return d.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+        } catch (e) {
+          return dateStr;
+        }
+      }
+
+      function categoryLabel(cat) {
+        if (cat === 'photo') return 'รูปภาพ';
+        if (cat === 'video') return 'วิดีโอ';
+        if (cat === 'event') return 'งานอีเวนต์';
+        return 'อื่นๆ';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function categoryIconSvg(cat) {
+        if (cat === 'video') {
+          return '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>';
+        }
+        if (cat === 'event') {
+          return '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>';
+        }
+        return '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
+      }
+
+      // Render UI
+      function renderHeader() {
+        el.workspaceTitle.textContent = state.branding.title || 'MediaHub';
+        el.workspaceSubtitle.textContent = state.branding.subtitle || '';
+        document.title = (state.branding.title || 'MediaHub') + ' — จัดการสื่อและอีเวนต์';
+
+        const isAdmin = state.mode === 'admin';
+        el.btnModeAdmin.classList.toggle('active', isAdmin);
+        el.btnModePublic.classList.toggle('active', !isAdmin);
+        el.btnAddItem.classList.toggle('hidden', !isAdmin);
+        el.sharedBanner.classList.toggle('visible', state.isSharedSession);
+      }
+
+      function getFilteredItems() {
+        const q = state.search.trim().toLowerCase();
+        return state.items.filter(function (item) {
+          if (state.filter !== 'all' && item.category !== state.filter) return false;
+          if (!q) return true;
+          const haystack = [item.title, item.location, item.description, detectGoogleService(item.url).name]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function isItemLocked(item) {
+        return state.mode === 'public' &&
+          Boolean(item.codeLocked) &&
+          Boolean(item.accessCode) &&
+          state.unlockedIds.indexOf(item.id) === -1;
+      }
+
+      function generateAccessCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = 'MH-';
+        for (let i = 0; i < 4; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+      }
+
+      function compressImageFile(file, maxDim) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onerror = function () { reject(new Error('อ่านไฟล์รูปไม่สำเร็จ')); };
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onerror = function () { reject(new Error('ไม่สามารถโหลดไฟล์รูปได้')); };
+            img.onload = function () {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderDraftGalleryThumbs() {
+        if (!state.draftGalleryPhotos.length) {
+          el.galleryThumbsPreview.innerHTML = '';
+          el.galleryThumbsPreview.classList.add('hidden');
+          return;
+        }
+        el.galleryThumbsPreview.classList.remove('hidden');
+        el.galleryThumbsPreview.innerHTML = state.draftGalleryPhotos.map(function (photo, idx) {
+          return (
+            '<div class="gallery-thumb-item">' +
+              '<img src="' + escapeHtml(photo.dataUrl) + '" alt="' + escapeHtml(photo.name || 'รูปภาพในงาน') + '">' +
+              '<button type="button" class="gallery-thumb-remove" data-remove-photo="' + idx + '" aria-label="ลบรูปนี้">&times;</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderGrid() {
+        const items = getFilteredItems();
+        const isAdmin = state.mode === 'admin';
+
+        if (items.length === 0) {
+          el.mediaGrid.innerHTML = '';
+          el.emptyState.classList.remove('hidden');
+          if (state.items.length === 0) {
+            el.emptyTitle.textContent = 'ยังไม่มีรายการสื่อหรืออีเวนต์';
+            el.emptyDesc.textContent = isAdmin
+              ? 'เริ่มต้นโดยเพิ่มลิงก์รูปภาพจาก Google Drive / Google Photos, วิดีโอจาก YouTube / Drive หรือรายละเอียดงานอีเวนต์พร้อมลิงก์ Google Calendar'
+              : 'ยังไม่มีรายการที่เผยแพร่ในขณะนี้';
+            el.emptyActions.classList.toggle('hidden', !isAdmin);
+          } else {
+            el.emptyTitle.textContent = 'ไม่พบรายการที่ตรงกับคำค้นหา';
+            el.emptyDesc.textContent = 'ลองเปลี่ยนหมวดหมู่หรือใช้คำค้นหาอื่น';
+            el.emptyActions.classList.add('hidden');
+          }
+          return;
+        }
+
+        el.emptyState.classList.add('hidden');
+        el.mediaGrid.innerHTML = items.map(function (item) {
+          const svc = detectGoogleService(item.url);
+          const locked = isItemLocked(item);
+          const firstGalleryUrl = (Array.isArray(item.galleryPhotos) && item.galleryPhotos.length) ? item.galleryPhotos[0].dataUrl : null;
+          const thumbUrl = resolveThumbnailUrl(item) || firstGalleryUrl;
+          const isVideo = item.category === 'video' || svc.type === 'youtube';
+          const isConfirmingDelete = state.pendingDeleteId === item.id;
+
+          let thumbHtml = '';
+          if (locked) {
+            thumbHtml =
+              '<div class="locked-thumb">' +
+                '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>' +
+                '<span style="font-size:13px; font-weight:600;">ต้องใส่รหัสงานเพื่อเข้าชม</span>' +
+              '</div>';
+          } else if (thumbUrl) {
+            thumbHtml =
+              '<img src="' + escapeHtml(thumbUrl) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';">' +
+              '<div class="thumb-placeholder cat-' + escapeHtml(item.category) + '" style="display:none;">' + categoryIconSvg(item.category) + '<span style="font-size:12.5px;font-weight:500;">' + escapeHtml(svc.name) + '</span></div>' +
+              (isVideo ? '<div class="play-overlay"><div class="play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg></div></div>' : '');
+          } else {
+            thumbHtml = '<div class="thumb-placeholder cat-' + escapeHtml(item.category) + '">' + categoryIconSvg(item.category) + '<span style="font-size:12.5px;font-weight:500;">' + escapeHtml(svc.name) + '</span></div>';
+          }
+
+          const metaParts = [];
+          if (item.date) {
+            metaParts.push('<span class="card-meta-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>' + escapeHtml(formatThaiDate(item.date)) + '</span>');
+          }
+          if (item.location) {
+            metaParts.push('<span class="card-meta-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>' + escapeHtml(item.location) + '</span>');
+          }
+
+          let codeTagHtml = '';
+          if (locked) {
+            codeTagHtml = '<span class="chip chip-locked">ใช้รหัสเข้าชม</span>';
+          } else if (isAdmin && item.accessCode) {
+            codeTagHtml = '<span class="chip chip-code">รหัส: ' + escapeHtml(item.accessCode) + '</span>';
+          }
+
+          let adminHtml = '';
+          if (isAdmin) {
+            if (isConfirmingDelete) {
+              adminHtml =
+                '<div class="confirm-inline">' +
+                  '<button type="button" class="btn btn-danger btn-sm" data-action="confirm-delete" data-id="' + escapeHtml(item.id) + '">ยืนยันลบ</button>' +
+                  '<button type="button" class="btn btn-ghost" data-action="cancel-delete">ยกเลิก</button>' +
+                '</div>';
+            } else {
+              adminHtml =
+                '<div class="card-admin-actions">' +
+                  '<button type="button" class="btn btn-ghost" data-action="qr" data-id="' + escapeHtml(item.id) + '">QR Code</button>' +
+                  '<button type="button" class="btn btn-ghost" data-action="edit" data-id="' + escapeHtml(item.id) + '">แก้ไข</button>' +
+                  '<button type="button" class="btn btn-danger-ghost" data-action="delete" data-id="' + escapeHtml(item.id) + '">ลบ</button>' +
+                '</div>';
+            }
+          } else if (!locked) {
+            adminHtml = '<button type="button" class="btn btn-ghost" data-action="qr" data-id="' + escapeHtml(item.id) + '">QR Code</button>';
+          }
+
+          return (
+            '<article class="media-card">' +
+              '<div class="card-thumb" data-action="view" data-id="' + escapeHtml(item.id) + '">' + thumbHtml + '</div>' +
+              '<div class="card-body">' +
+                '<div class="card-tags">' +
+                  '<span class="chip chip-' + escapeHtml(item.category) + '">' + escapeHtml(categoryLabel(item.category)) + '</span>' +
+                  '<span class="chip chip-service">' + escapeHtml(svc.name) + '</span>' +
+                  codeTagHtml +
+                '</div>' +
+                '<h3 class="card-title" data-action="view" data-id="' + escapeHtml(item.id) + '">' + escapeHtml(item.title) + '</h3>' +
+                (metaParts.length ? '<div class="card-meta">' + metaParts.join('') + '</div>' : '') +
+                (!locked && item.description ? '<p class="card-desc">' + escapeHtml(item.description) + '</p>' : '') +
+              '</div>' +
+              '<div class="card-footer">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-action="view" data-id="' + escapeHtml(item.id) + '">' + (locked ? 'ใส่รหัสเพื่อเปิดดู' : 'เปิดดูรายละเอียด') + '</button>' +
+                adminHtml +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderGrid();
+      }
+
+      // Modal Helpers
+      function openModal(backdrop) {
+        backdrop.classList.add('open');
+      }
+
+      function stopFaceCamera() {
+        if (state.cameraStream) {
+          state.cameraStream.getTracks().forEach(function (track) { track.stop(); });
+          state.cameraStream = null;
+        }
+        el.faceCameraVideo.srcObject = null;
+        el.faceCameraVideo.classList.add('hidden');
+        el.btnCaptureCamera.classList.add('hidden');
+        el.btnStopCamera.classList.add('hidden');
+        el.btnStartCamera.classList.remove('hidden');
+      }
+
+      function closeModal(backdrop) {
+        backdrop.classList.remove('open');
+        if (backdrop === el.detailModalBackdrop) {
+          el.detailModalBody.innerHTML = '';
+        }
+        if (backdrop === el.faceModalBackdrop) {
+          stopFaceCamera();
+        }
+      }
+
+      const allModals = [
+        el.itemModalBackdrop,
+        el.detailModalBackdrop,
+        el.shareModalBackdrop,
+        el.qrModalBackdrop,
+        el.codeModalBackdrop,
+        el.faceModalBackdrop
+      ];
+
+      document.querySelectorAll('[data-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = document.getElementById(btn.getAttribute('data-close'));
+          if (target) closeModal(target);
+        });
+      });
+
+      allModals.forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) closeModal(backdrop);
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          allModals.forEach(closeModal);
+        }
+      });
+
+      // Add / Edit Modal logic
+      function updateDetectedService() {
+        const val = el.fieldUrl.value.trim();
+        if (!val) {
+          el.detectedServiceBadge.classList.add('hidden');
+          return;
+        }
+        const svc = detectGoogleService(val);
+        el.detectedServiceBadge.textContent = 'ตรวจพบบริการ: ' + svc.name;
+        el.detectedServiceBadge.classList.remove('hidden');
+      }
+
+      el.fieldUrl.addEventListener('input', updateDetectedService);
+
+      el.btnGenAccessCode.addEventListener('click', function () {
+        el.fieldAccessCode.value = generateAccessCode();
+      });
+
+      el.fieldGalleryFiles.addEventListener('change', function () {
+        const files = Array.from(el.fieldGalleryFiles.files || []);
+        if (!files.length) return;
+        Promise.all(files.slice(0, 20).map(function (file) {
+          return compressImageFile(file, 480).then(function (dataUrl) {
+            return {
+              id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              name: file.name,
+              dataUrl: dataUrl
+            };
+          });
+        })).then(function (photos) {
+          state.draftGalleryPhotos = state.draftGalleryPhotos.concat(photos);
+          renderDraftGalleryThumbs();
+          el.fieldGalleryFiles.value = '';
+        }).catch(function () {
+          el.itemFormError.textContent = 'ไม่สามารถอ่านไฟล์รูปบางไฟล์ได้ กรุณาลองใหม่';
+          el.itemFormError.classList.add('visible');
+        });
+      });
+
+      el.galleryThumbsPreview.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-remove-photo]');
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-remove-photo'), 10);
+        if (!isNaN(idx)) {
+          state.draftGalleryPhotos.splice(idx, 1);
+          renderDraftGalleryThumbs();
+        }
+      });
+
+      function openAddModal() {
+        el.itemModalTitle.textContent = 'เพิ่มรายการใหม่';
+        el.itemForm.reset();
+        el.fieldId.value = '';
+        el.fieldAccessCode.value = '';
+        el.fieldCodeLocked.checked = false;
+        state.draftGalleryPhotos = [];
+        renderDraftGalleryThumbs();
+        el.itemFormError.classList.remove('visible');
+        el.detectedServiceBadge.classList.add('hidden');
+        openModal(el.itemModalBackdrop);
+        el.fieldTitle.focus();
+      }
+
+      function openEditModal(id) {
+        const item = state.items.find(function (x) { return x.id === id; });
+        if (!item) return;
+        el.itemModalTitle.textContent = 'แก้ไขรายการ';
+        el.fieldId.value = item.id;
+        el.fieldCategory.value = item.category || 'photo';
+        el.fieldDate.value = item.date || '';
+        el.fieldTitle.value = item.title || '';
+        el.fieldUrl.value = item.url || '';
+        el.fieldLocation.value = item.location || '';
+        el.fieldCover.value = item.coverUrl || '';
+        el.fieldDesc.value = item.description || '';
+        el.fieldAccessCode.value = item.accessCode || '';
+        el.fieldCodeLocked.checked = Boolean(item.codeLocked);
+        state.draftGalleryPhotos = Array.isArray(item.galleryPhotos) ? item.galleryPhotos.slice() : [];
+        renderDraftGalleryThumbs();
+        el.itemFormError.classList.remove('visible');
+        updateDetectedService();
+        openModal(el.itemModalBackdrop);
+      }
+
+      el.itemForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const title = el.fieldTitle.value.trim();
+        const url = el.fieldUrl.value.trim();
+
+        if (!title || !url) {
+          el.itemFormError.textContent = 'กรุณากรอกชื่อรายการและลิงก์หลักให้ครบถ้วน';
+          el.itemFormError.classList.add('visible');
+          return;
+        }
+
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            throw new Error('protocol');
+          }
+        } catch (err) {
+          el.itemFormError.textContent = 'กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย https:// หรือ http:// ให้ถูกต้อง';
+          el.itemFormError.classList.add('visible');
+          return;
+        }
+
+        const rawCode = el.fieldAccessCode.value.trim().toUpperCase().replace(/\s+/g, '');
+        const codeLocked = Boolean(el.fieldCodeLocked.checked);
+        const finalCode = rawCode || (codeLocked ? generateAccessCode() : '');
+
+        const id = el.fieldId.value || ('item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+        const record = {
+          id: id,
+          category: el.fieldCategory.value,
+          date: el.fieldDate.value,
+          title: title,
+          url: url,
+          location: el.fieldLocation.value.trim(),
+          coverUrl: el.fieldCover.value.trim(),
+          description: el.fieldDesc.value.trim(),
+          accessCode: finalCode,
+          codeLocked: codeLocked,
+          galleryPhotos: state.draftGalleryPhotos.slice()
+        };
+
+        const idx = state.items.findIndex(function (x) { return x.id === id; });
+        if (idx >= 0) {
+          state.items[idx] = record;
+        } else {
+          state.items.unshift(record);
+        }
+
+        state.isSharedSession = false;
+        saveToStorage();
+        closeModal(el.itemModalBackdrop);
+        renderAll();
+      });
+
+      // Detail Preview Modal
+      function openDetailModal(id) {
+        const item = state.items.find(function (x) { return x.id === id; });
+        if (!item) return;
+
+        if (isItemLocked(item)) {
+          openCodeModal(item.id);
+          return;
+        }
+
+        const svc = detectGoogleService(item.url);
+        el.detailModalTitle.textContent = item.title;
+
+        let previewHtml = '';
+        if (svc.type === 'youtube' && svc.id) {
+          previewHtml =
+            '<div class="preview-frame-wrap">' +
+              '<iframe src="about:invalid#zPythonSafez' + encodeURIComponent(svc.id) + '" title="' + escapeHtml(item.title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
+            '</div>';
+        } else if (svc.type === 'drive-file' && svc.id) {
+          previewHtml =
+            '<div class="preview-frame-wrap">' +
+              '<iframe src="about:invalid#zPythonSafez' + encodeURIComponent(svc.id) + '/preview" title="' + escapeHtml(item.title) + '" allow="autoplay"></iframe>' +
+            '</div>';
+        } else {
+          const thumbUrl = resolveThumbnailUrl(item);
+          if (thumbUrl) {
+            previewHtml = '<div class="preview-img-wrap"><img src="' + escapeHtml(thumbUrl) + '" alt="' + escapeHtml(item.title) + '"></div>';
+          }
+        }
+
+        const metaItems = [
+          '<span><strong>ประเภท:</strong> ' + escapeHtml(categoryLabel(item.category)) + '</span>',
+          '<span><strong>บริการ:</strong> ' + escapeHtml(svc.name) + '</span>'
+        ];
+        if (item.date) metaItems.push('<span><strong>วันที่:</strong> ' + escapeHtml(formatThaiDate(item.date)) + '</span>');
+        if (item.location) metaItems.push('<span><strong>สถานที่/ลูกค้า:</strong> ' + escapeHtml(item.location) + '</span>');
+        if (item.accessCode) metaItems.push('<span><strong>รหัสงาน:</strong> <span class="code-inline">' + escapeHtml(item.accessCode) + '</span></span>');
+
+        let galleryHtml = '';
+        if (Array.isArray(item.galleryPhotos) && item.galleryPhotos.length) {
+          galleryHtml =
+            '<div style="display:flex; flex-direction:column; gap:8px;">' +
+              '<strong style="font-size:14px;">รูปภาพในงาน (' + item.galleryPhotos.length + ' รูป)</strong>' +
+              '<div class="detail-gallery-grid">' +
+                item.galleryPhotos.map(function (ph) {
+                  return '<div class="detail-gallery-item"><img src="' + escapeHtml(ph.dataUrl) + '" alt="' + escapeHtml(ph.name || item.title) + '"></div>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+        }
+
+        el.detailModalBody.innerHTML =
+          previewHtml +
+          '<div class="detail-meta-bar">' + metaItems.join('') + '</div>' +
+          (item.description ? '<p class="detail-desc">' + escapeHtml(item.description) + '</p>' : '') +
+          galleryHtml;
+
+        const calLink = (item.category === 'event' || item.date) ? buildGoogleCalendarLink(item) : null;
+        const hasGallery = Array.isArray(item.galleryPhotos) && item.galleryPhotos.length > 0;
+
+        el.detailModalFooter.innerHTML =
+          '<div class="detail-actions">' +
+            '<button type="button" class="btn btn-secondary btn-sm" id="btnDetailQr">QR Code งานนี้</button>' +
+            (hasGallery ? '<button type="button" class="btn btn-secondary btn-sm" id="btnDetailFaceSearch">ค้นหาใบหน้าในงานนี้</button>' : '') +
+            '<button type="button" class="btn btn-secondary btn-sm" id="btnCopyItemLink">คัดลอกลิงก์</button>' +
+            (calLink ? '<a class="btn btn-secondary btn-sm" href="' + escapeHtml(calLink) + '" target="_blank" rel="noopener">เพิ่มลง Google Calendar</a>' : '') +
+            '<a class="btn btn-primary btn-sm" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener">เปิดใน ' + escapeHtml(svc.name) + '</a>' +
+          '</div>';
+
+        const copyBtn = document.getElementById('btnCopyItemLink');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            copyText(item.url, copyBtn, 'คัดลอกลิงก์แล้ว ✓');
+          });
+        }
+
+        const qrBtn = document.getElementById('btnDetailQr');
+        if (qrBtn) {
+          qrBtn.addEventListener('click', function () {
+            closeModal(el.detailModalBackdrop);
+            openQrModal(item.id);
+          });
+        }
+
+        const faceBtn = document.getElementById('btnDetailFaceSearch');
+        if (faceBtn) {
+          faceBtn.addEventListener('click', function () {
+            closeModal(el.detailModalBackdrop);
+            openFaceSearchModal(item.id);
+          });
+        }
+
+        openModal(el.detailModalBackdrop);
+      }
+
+      // QR Code Modal Logic
+      function buildItemDirectUrl(item) {
+        const baseUrl = window.location.href.split('#')[0];
+        if (item.accessCode) {
+          return baseUrl + '#code=' + encodeURIComponent(item.accessCode);
+        }
+        return baseUrl + '#item=' + encodeURIComponent(item.id);
+      }
+
+      function openQrModal(id) {
+        const item = state.items.find(function (x) { return x.id === id; });
+        if (!item) return;
+
+        state.currentQrItemId = item.id;
+        el.qrDownloadStatus.className = 'inline-status';
+        el.qrItemTitle.textContent = item.title;
+        const directUrl = buildItemDirectUrl(item);
+        el.qrLinkInput.value = directUrl;
+
+        if (item.accessCode) {
+          el.qrCodePill.textContent = item.accessCode;
+          el.qrCodePillWrap.classList.remove('hidden');
+        } else {
+          el.qrCodePillWrap.classList.add('hidden');
+        }
+
+        el.qrBox.innerHTML = '';
+        if (typeof window.qrcode === 'function') {
+          try {
+            const qr = window.qrcode(0, 'M');
+            qr.addData(directUrl);
+            qr.make();
+            el.qrBox.innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
+          } catch (err) {
+            el.qrBox.innerHTML = '<div style="font-size:13px; color:var(--muted); max-width:200px;">ไม่สามารถสร้าง QR Code สำหรับลิงก์ที่ยาวเกินไปได้ กรุณาใช้รหัสงานหรือปุ่มคัดลอกลิงก์ด้านล่าง</div>';
+          }
+        } else {
+          el.qrBox.innerHTML = '<div style="font-size:13px; color:var(--muted); max-width:200px;">ไลบรารีสร้าง QR Code กำลังโหลดหรืออยู่ในโหมดออฟไลน์ กรุณาใช้รหัสงานหรือคัดลอกลิงก์ด้านล่าง</div>';
+        }
+
+        openModal(el.qrModalBackdrop);
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+        const lines = [];
+        let current = '';
+        const chars = Array.from(String(text || ''));
+        for (let i = 0; i < chars.length; i++) {
+          const test = current + chars[i];
+          if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+            lines.push(current.trim());
+            current = chars[i];
+            if (lines.length === maxLines - 1) {
+              // Fill remaining on last line with ellipsis if needed
+              let rest = current + chars.slice(i + 1).join('');
+              while (rest.length > 1 && ctx.measureText(rest + '…').width > maxWidth) {
+                rest = rest.slice(0, -1);
+              }
+              lines.push(ctx.measureText(current + chars.slice(i + 1).join('')).width > maxWidth ? rest.trim() + '…' : rest.trim());
+              return lines;
+            }
+          } else {
+            current = test;
+          }
+        }
+        if (current.trim()) lines.push(current.trim());
+        return lines;
+      }
+
+      function downloadQrCardPng(item) {
+        if (typeof window.qrcode !== 'function') {
+          el.qrDownloadStatus.textContent = 'ไม่สามารถสร้างไฟล์รูปภาพได้ เนื่องจากไลบรารี QR Code ยังไม่พร้อมใช้งาน';
+          el.qrDownloadStatus.className = 'inline-status error';
+          return;
+        }
+
+        try {
+          const directUrl = buildItemDirectUrl(item);
+          const qr = window.qrcode(0, 'M');
+          qr.addData(directUrl);
+          qr.make();
+
+          const W = 1000;
+          const H = 1280;
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+
+          // Pure white background
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle outer poster border
+          drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 28);
+          ctx.strokeStyle = '#e5e7eb';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Top brand accent strip
+          ctx.fillStyle = '#1d4ed8';
+          drawRoundedRect(ctx, 36, 36, W - 72, 18, 9);
+          ctx.fill();
+
+          const fontStack = '"Noto Sans Thai", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+
+          // Workspace brand name
+          ctx.fillStyle = '#1d4ed8';
+          ctx.font = '700 30px ' + fontStack;
+          ctx.fillText(state.branding.title || 'MediaHub', W / 2, 92);
+
+          // Event Title (wrapped up to 2 lines)
+          ctx.fillStyle = '#111827';
+          ctx.font = '700 44px ' + fontStack;
+          const titleLines = wrapCanvasText(ctx, item.title || 'Event', W - 160, 2);
+          let cursorY = 148;
+          titleLines.forEach(function (line) {
+            ctx.fillText(line, W / 2, cursorY);
+            cursorY += 58;
+          });
+
+          // Event Date & Location subtitle
+          const subParts = [];
+          if (item.date) subParts.push(formatThaiDate(item.date));
+          if (item.location) subParts.push(item.location);
+          if (subParts.length) {
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '500 26px ' + fontStack;
+            const subLine = wrapCanvasText(ctx, subParts.join('  •  '), W - 160, 1)[0];
+            ctx.fillText(subLine, W / 2, cursorY + 8);
+            cursorY += 54;
+          }
+
+          // QR Code container card
+          const qrBoxSize = 580;
+          const qrBoxX = (W - qrBoxSize) / 2;
+          const qrBoxY = Math.max(310, cursorY + 26);
+
+          drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 24);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = '#d1d5db';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Draw crisp pixel-sharp QR modules directly
+          const moduleCount = qr.getModuleCount();
+          const qrPadding = 42;
+          const usableSize = qrBoxSize - qrPadding * 2;
+          const cellSize = Math.floor(usableSize / moduleCount);
+          const actualQrSize = cellSize * moduleCount;
+          const qrOriginX = qrBoxX + Math.floor((qrBoxSize - actualQrSize) / 2);
+          const qrOriginY = qrBoxY + Math.floor((qrBoxSize - actualQrSize) / 2);
+
+          ctx.fillStyle = '#111827';
+          for (let r = 0; r < moduleCount; r++) {
+            for (let c = 0; c < moduleCount; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(qrOriginX + c * cellSize, qrOriginY + r * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+
+          let footerY = qrBoxY + qrBoxSize + 44;
+
+          // Event Access Code pill (if set)
+          if (item.accessCode) {
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '500 24px ' + fontStack;
+            ctx.fillText('รหัสเข้าชมงาน (Event Code)', W / 2, footerY);
+            footerY += 40;
+
+            const pillW = 420;
+            const pillH = 78;
+            const pillX = (W - pillW) / 2;
+            drawRoundedRect(ctx, pillX, footerY, pillW, pillH, 16);
+            ctx.fillStyle = '#fffbeb';
+            ctx.fill();
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#92400e';
+            ctx.font = '700 42px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.accessCode, W / 2, footerY + pillH / 2 + 2);
+            ctx.textBaseline = 'top';
+            footerY += pillH + 34;
+          } else {
+            footerY += 18;
+          }
+
+          // Footer instruction
+          ctx.fillStyle = '#374151';
+          ctx.font = '500 26px ' + fontStack;
+          ctx.fillText('สแกน QR Code เพื่อเปิดดูรูปภาพ วิดีโอ และรายละเอียดงาน', W / 2, Math.min(footerY, H - 108));
+
+          const safeSlug = String(item.accessCode || item.title || 'event')
+            .toLowerCase()
+            .replace(/[^a-z0-9ก-๙]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 40) || 'event';
+          const fileName = 'qr-' + safeSlug + '.png';
+
+          const dataUrl = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          el.qrDownloadStatus.textContent = 'สร้างไฟล์ป้าย QR Code "' + fileName + '" แล้ว (หากเปิดในหน้าต่างพรีวิว การดาวน์โหลดไฟล์อาจถูกจำกัด กรุณาดาวน์โหลดเว็บแอปไปเปิดบนเบราว์เซอร์หรือขึ้นโฮสต์)';
+          el.qrDownloadStatus.className = 'inline-status success';
+        } catch (err) {
+          el.qrDownloadStatus.textContent = 'ไม่สามารถสร้างไฟล์รูปภาพ QR Code ได้: ' + err.message;
+          el.qrDownloadStatus.className = 'inline-status error';
+        }
+      }
+
+      el.btnDownloadQrPng.addEventListener('click', function () {
+        if (!state.currentQrItemId) return;
+        const item = state.items.find(function (x) { return x.id === state.currentQrItemId; });
+        if (item) downloadQrCardPng(item);
+      });
+
+      el.btnCopyQrLink.addEventListener('click', function () {
+        copyText(el.qrLinkInput.value, el.btnCopyQrLink, 'คัดลอกแล้ว ✓');
+      });
+
+      // Enter Event Access Code Modal Logic
+      function openCodeModal(targetItemId) {
+        state.pendingUnlockItemId = targetItemId || null;
+        el.codeFormError.classList.remove('visible');
+        el.inputEventCode.value = '';
+        if (targetItemId) {
+          const item = state.items.find(function (x) { return x.id === targetItemId; });
+          el.codeModalHint.textContent = item
+            ? 'กรอกรหัสงานเพื่อปลดล็อกและเปิดดู "' + item.title + '"'
+            : 'กรอกรหัสงานเพื่อปลดล็อก';
+        } else {
+          el.codeModalHint.textContent = 'หากงานถูกตั้งค่าซ่อนไว้ รหัสที่ถูกต้องจะปลดล็อกและเปิดดูรายละเอียดให้ทันที';
+        }
+        openModal(el.codeModalBackdrop);
+        el.inputEventCode.focus();
+      }
+
+      el.btnOpenCodeAccess.addEventListener('click', function () {
+        openCodeModal(null);
+      });
+
+      el.codeAccessForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const entered = el.inputEventCode.value.trim().toUpperCase().replace(/\s+/g, '');
+        if (!entered) {
+          el.codeFormError.textContent = 'กรุณากรอกรหัสงาน';
+          el.codeFormError.classList.add('visible');
+          return;
+        }
+
+        let matched = null;
+        if (state.pendingUnlockItemId) {
+          const target = state.items.find(function (x) { return x.id === state.pendingUnlockItemId; });
+          if (target && (target.accessCode || '').toUpperCase() === entered) {
+            matched = target;
+          }
+        } else {
+          matched = state.items.find(function (x) {
+            return (x.accessCode || '').toUpperCase() === entered;
+          });
+        }
+
+        if (!matched) {
+          el.codeFormError.textContent = 'ไม่พบงานที่ตรงกับรหัส "' + entered + '" กรุณาตรวจสอบรหัสอีกครั้ง';
+          el.codeFormError.classList.add('visible');
+          return;
+        }
+
+        if (state.unlockedIds.indexOf(matched.id) === -1) {
+          state.unlockedIds.push(matched.id);
+        }
+        state.pendingUnlockItemId = null;
+        closeModal(el.codeModalBackdrop);
+        renderGrid();
+        openDetailModal(matched.id);
+      });
+
+      // On-Device Face Search Logic
+      function loadImageElement(src) {
+        return new Promise(function (resolve, reject) {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = function () { resolve(img); };
+          img.onerror = function () { reject(new Error('load failed')); };
+          img.src = src;
+        });
+      }
+
+      function computeFaceDescriptor(img) {
+        return new Promise(function (resolve) {
+          const extractFromRect = function (sx, sy, sw, sh) {
+            const size = 32;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+
+            // 8x8 luminance grid (64 dims) + 24-bin RGB color histogram (72 dims)
+            const vec = new Float32Array(64 + 24);
+            for (let by = 0; by < 8; by++) {
+              for (let bx = 0; bx < 8; bx++) {
+                let lumSum = 0;
+                for (let py = 0; py < 4; py++) {
+                  for (let px = 0; px < 4; px++) {
+                    const idx = ((by * 4 + py) * size + (bx * 4 + px)) * 4;
+                    const r = data[idx];
+                    const g = data[idx + 1];
+                    const b = data[idx + 2];
+                    lumSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                    vec[64 + Math.min(7, Math.floor(r / 32))] += 1;
+                    vec[72 + Math.min(7, Math.floor(g / 32))] += 1;
+                    vec[80 + Math.min(7, Math.floor(b / 32))] += 1;
+                  }
+                }
+                vec[by * 8 + bx] = lumSum / 16;
+              }
+            }
+            const totalPx = size * size;
+            for (let i = 64; i < 88; i++) {
+              vec[i] = (vec[i] / totalPx) * 1.4;
+            }
+            // L2 normalize
+            let norm = 0;
+            for (let i = 0; i < vec.length; i++) norm += vec[i] * vec[i];
+            norm = Math.sqrt(norm) || 1;
+            for (let i = 0; i < vec.length; i++) vec[i] /= norm;
+            return vec;
+          };
+
+          const fallbackCrop = function () {
+            const minSide = Math.min(img.width, img.height);
+            const cropSize = Math.round(minSide * 0.72);
+            const sx = Math.max(0, Math.round((img.width - cropSize) / 2));
+            const sy = Math.max(0, Math.round((img.height - cropSize) * 0.25));
+            return extractFromRect(sx, sy, cropSize, cropSize);
+          };
+
+          if (typeof window.FaceDetector === 'function') {
+            try {
+              const detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+              detector.detect(img).then(function (faces) {
+                if (faces && faces.length > 0 && faces[0].boundingBox) {
+                  const box = faces[0].boundingBox;
+                  resolve(extractFromRect(box.x, box.y, box.width, box.height));
+                } else {
+                  resolve(fallbackCrop());
+                }
+              }).catch(function () {
+                resolve(fallbackCrop());
+              });
+              return;
+            } catch (err) {}
+          }
+          resolve(fallbackCrop());
+        });
+      }
+
+      function cosineSimilarity(a, b) {
+        let dot = 0;
+        for (let i = 0; i < a.length; i++) dot += a[i] * b[i];
+        return Math.max(0, Math.min(1, dot));
+      }
+
+      function populateFaceEventSelect(selectedId) {
+        const accessibleItems = state.items.filter(function (item) { return !isItemLocked(item); });
+        const options = ['<option value="all">ทุกงานที่เข้าถึงได้</option>'].concat(
+          accessibleItems.map(function (item) {
+            const count = Array.isArray(item.galleryPhotos) ? item.galleryPhotos.length : 0;
+            const suffix = count ? ' (' + count + ' รูป)' : '';
+            return '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.title + suffix) + '</option>';
+          })
+        );
+        el.faceEventFilter.innerHTML = options.join('');
+        if (selectedId && accessibleItems.some(function (x) { return x.id === selectedId; })) {
+          el.faceEventFilter.value = selectedId;
+        }
+      }
+
+      function openFaceSearchModal(preselectEventId) {
+        populateFaceEventSelect(preselectEventId);
+        el.faceStatus.className = 'inline-status';
+        el.faceResultsWrap.classList.add('hidden');
+        el.faceResultsGrid.innerHTML = '';
+        if (state.lastSelfieDataUrl) {
+          el.faceSelfiePreview.src = state.lastSelfieDataUrl;
+          el.faceSelfiePreview.classList.remove('hidden');
+        } else {
+          el.faceSelfiePreview.classList.add('hidden');
+        }
+        openModal(el.faceModalBackdrop);
+        if (state.lastSelfieDataUrl) {
+          runFaceSearch(state.lastSelfieDataUrl);
+        }
+      }
+
+      function runFaceSearch(selfieDataUrl) {
+        const selectedEventId = el.faceEventFilter.value;
+        const targetItems = state.items.filter(function (item) {
+          if (isItemLocked(item)) return false;
+          if (selectedEventId !== 'all' && item.id !== selectedEventId) return false;
+          return true;
+        });
+
+        const candidatePhotos = [];
+        targetItems.forEach(function (item) {
+          if (Array.isArray(item.galleryPhotos)) {
+            item.galleryPhotos.forEach(function (ph) {
+              candidatePhotos.push({ item: item, photo: ph });
+            });
+          }
+        });
+
+        if (candidatePhotos.length === 0) {
+          el.faceResultsWrap.classList.add('hidden');
+          el.faceStatus.textContent = 'ยังไม่มีรูปภาพในงานสำหรับใช้ค้นหาใบหน้า กรุณาเพิ่มรูปภาพในเมนู "แก้ไขรายการ > รูปภาพในงาน (สำหรับระบบค้นหาใบหน้า)" ก่อนใช้งาน';
+          el.faceStatus.className = 'inline-status error';
+          return;
+        }
+
+        el.faceStatus.textContent = 'กำลังวิเคราะห์และเปรียบเทียบใบหน้ากับรูปภาพจำนวน ' + candidatePhotos.length + ' รูป...';
+        el.faceStatus.className = 'inline-status success';
+
+        loadImageElement(selfieDataUrl).then(function (selfieImg) {
+          return computeFaceDescriptor(selfieImg);
+        }).then(function (selfieVec) {
+          return Promise.all(candidatePhotos.map(function (entry) {
+            return loadImageElement(entry.photo.dataUrl)
+              .then(computeFaceDescriptor)
+              .then(function (photoVec) {
+                return {
+                  item: entry.item,
+                  photo: entry.photo,
+                  score: Math.round(cosineSimilarity(selfieVec, photoVec) * 100)
+                };
+              })
+              .catch(function () { return null; });
+          }));
+        }).then(function (results) {
+          const valid = results.filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+          el.faceStatus.textContent = 'วิเคราะห์เสร็จสิ้น พบ ' + valid.length + ' รูปภาพที่นำมาเปรียบเทียบ (เรียงจากความคล้ายคลึงสูงสุด)';
+          el.faceStatus.className = 'inline-status success';
+          el.faceResultsHeading.textContent = 'ผลการค้นหา (' + valid.length + ' รูป)';
+          el.faceResultsWrap.classList.remove('hidden');
+          el.faceResultsGrid.innerHTML = valid.map(function (match) {
+            return (
+              '<div class="face-match-card">' +
+                '<div class="face-match-img-wrap">' +
+                  '<img src="' + escapeHtml(match.photo.dataUrl) + '" alt="' + escapeHtml(match.item.title) + '">' +
+                  '<span class="match-score-pill">คล้าย ' + match.score + '%</span>' +
+                '</div>' +
+                '<div class="face-match-info">' +
+                  '<div class="face-match-title">' + escapeHtml(match.item.title) + '</div>' +
+                  '<button type="button" class="btn btn-secondary btn-sm" data-open-item="' + escapeHtml(match.item.id) + '">เปิดดูงานนี้</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }).catch(function () {
+          el.faceStatus.textContent = 'ไม่สามารถประมวลผลภาพใบหน้าได้ กรุณาลองอัปโหลดรูปใหม่อีกครั้ง';
+          el.faceStatus.className = 'inline-status error';
+        });
+      }
+
+      el.btnOpenFaceSearch.addEventListener('click', function () {
+        openFaceSearchModal('all');
+      });
+
+      el.faceEventFilter.addEventListener('change', function () {
+        if (state.lastSelfieDataUrl) {
+          runFaceSearch(state.lastSelfieDataUrl);
+        }
+      });
+
+      el.faceSelfieFile.addEventListener('change', function () {
+        const file = el.faceSelfieFile.files && el.faceSelfieFile.files[0];
+        if (!file) return;
+        stopFaceCamera();
+        compressImageFile(file, 360).then(function (dataUrl) {
+          state.lastSelfieDataUrl = dataUrl;
+          el.faceSelfiePreview.src = dataUrl;
+          el.faceSelfiePreview.classList.remove('hidden');
+          el.faceSelfieFile.value = '';
+          runFaceSearch(dataUrl);
+        }).catch(function () {
+          el.faceStatus.textContent = 'ไม่สามารถอ่านไฟล์รูปที่เลือกได้';
+          el.faceStatus.className = 'inline-status error';
+        });
+      });
+
+      el.btnStartCamera.addEventListener('click', function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          el.faceStatus.textContent = 'เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง กรุณาใช้ปุ่ม "อัปโหลดรูปใบหน้า" แทน';
+          el.faceStatus.className = 'inline-status error';
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+          .then(function (stream) {
+            state.cameraStream = stream;
+            el.faceCameraVideo.srcObject = stream;
+            el.faceCameraVideo.classList.remove('hidden');
+            el.faceSelfiePreview.classList.add('hidden');
+            el.btnStartCamera.classList.add('hidden');
+            el.btnCaptureCamera.classList.remove('hidden');
+            el.btnStopCamera.classList.remove('hidden');
+            el.faceStatus.className = 'inline-status';
+          })
+          .catch(function () {
+            el.faceStatus.textContent = 'ไม่สามารถเข้าถึงกล้องได้ (อาจไม่ได้อนุญาตหรืออยู่ในหน้าต่างที่จำกัดสิทธิ์กล้อง) กรุณาใช้ปุ่ม "อัปโหลดรูปใบหน้า" แทน';
+            el.faceStatus.className = 'inline-status error';
+          });
+      });
+
+      el.btnCaptureCamera.addEventListener('click', function () {
+        const video = el.faceCameraVideo;
+        if (!video.videoWidth || !video.videoHeight) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = 360;
+        canvas.height = Math.round((video.videoHeight / video.videoWidth) * 360);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        stopFaceCamera();
+        state.lastSelfieDataUrl = dataUrl;
+        el.faceSelfiePreview.src = dataUrl;
+        el.faceSelfiePreview.classList.remove('hidden');
+        runFaceSearch(dataUrl);
+      });
+
+      el.btnStopCamera.addEventListener('click', stopFaceCamera);
+
+      el.faceResultsGrid.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-open-item]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-open-item');
+        closeModal(el.faceModalBackdrop);
+        openDetailModal(id);
+      });
+
+      // Copy utility with inline button feedback
+      function copyText(text, btn, successLabel) {
+        const original = btn.textContent;
+        const done = function () {
+          btn.textContent = successLabel;
+          setTimeout(function () { btn.textContent = original; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text);
+            done();
+          });
+        } else {
+          fallbackCopy(text);
+          done();
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // Share & Sync Modal
+      function refreshShareModalData() {
+        el.inputBrandTitle.value = state.branding.title || '';
+        el.inputBrandSubtitle.value = state.branding.subtitle || '';
+        el.sheetCsvUrl.value = state.sheetCsvUrl || '';
+
+        const sharePayload = {
+          branding: state.branding,
+          items: state.items
+        };
+        const baseUrl = window.location.href.split('#')[0];
+        try {
+          el.shareUrlInput.value = baseUrl + '#share=' + encodeShareData(sharePayload);
+        } catch (e) {
+          el.shareUrlInput.value = baseUrl;
+        }
+        el.jsonBackupArea.value = JSON.stringify(sharePayload, null, 2);
+        el.jsonStatus.className = 'inline-status';
+        el.sheetSyncStatus.className = 'inline-status';
+      }
+
+      function switchShareTab(tabId) {
+        el.modalTabs.forEach(function (t) {
+          t.classList.toggle('active', t.getAttribute('data-tab') === tabId);
+        });
+        el.tabPanels.forEach(function (p) {
+          p.classList.toggle('active', p.id === tabId);
+        });
+      }
+
+      el.modalTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          switchShareTab(tab.getAttribute('data-tab'));
+        });
+      });
+
+      el.btnSaveBranding.addEventListener('click', function () {
+        state.branding.title = el.inputBrandTitle.value.trim() || 'MediaHub';
+        state.branding.subtitle = el.inputBrandSubtitle.value.trim();
+        state.isSharedSession = false;
+        saveToStorage();
+        renderHeader();
+        refreshShareModalData();
+        const orig = el.btnSaveBranding.textContent;
+        el.btnSaveBranding.textContent = 'บันทึกแล้ว ✓';
+        setTimeout(function () { el.btnSaveBranding.textContent = orig; }, 1600);
+      });
+
+      el.btnCopyShareUrl.addEventListener('click', function () {
+        copyText(el.shareUrlInput.value, el.btnCopyShareUrl, 'คัดลอกแล้ว ✓');
+      });
+
+      el.btnCopyJson.addEventListener('click', function () {
+        copyText(el.jsonBackupArea.value, el.btnCopyJson, 'คัดลอกแล้ว ✓');
+      });
+
+      el.btnImportJson.addEventListener('click', function () {
+        try {
+          const parsed = JSON.parse(el.jsonBackupArea.value);
+          if (!parsed || !Array.isArray(parsed.items)) {
+            throw new Error('รูปแบบข้อมูลไม่ถูกต้อง (ต้องมี items เป็นรายการ)');
+          }
+          state.items = parsed.items;
+          if (parsed.branding && parsed.branding.title) {
+            state.branding = parsed.branding;
+          }
+          state.isSharedSession = false;
+          saveToStorage();
+          renderAll();
+          refreshShareModalData();
+          el.jsonStatus.textContent = 'นำเข้าข้อมูลสำเร็จจำนวน ' + state.items.length + ' รายการ';
+          el.jsonStatus.className = 'inline-status success';
+        } catch (err) {
+          el.jsonStatus.textContent = 'ไม่สามารถนำเข้าได้: ' + err.message;
+          el.jsonStatus.className = 'inline-status error';
+        }
+      });
+
+      el.btnCopyCsvHeader.addEventListener('click', function () {
+        copyText('title,category,date,location,url,coverUrl,description', el.btnCopyCsvHeader, 'คัดลอกหัวตารางแล้ว ✓');
+      });
+
+      // Simple RFC-4180 CSV parser
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      el.btnSyncSheet.addEventListener('click', function () {
+        const url = el.sheetCsvUrl.value.trim();
+        if (!url) {
+          el.sheetSyncStatus.textContent = 'กรุณาวางลิงก์ Google Sheets CSV ก่อนกดดึงข้อมูล';
+          el.sheetSyncStatus.className = 'inline-status error';
+          return;
+        }
+        state.sheetCsvUrl = url;
+        saveToStorage();
+
+        el.btnSyncSheet.disabled = true;
+        el.btnSyncSheet.textContent = 'กำลังดึงข้อมูล...';
+        el.sheetSyncStatus.className = 'inline-status';
+
+        fetch(url)
+          .then(function (res) {
+            if (!res.ok) throw new Error('ไม่สามารถเข้าถึงไฟล์ได้ (HTTP ' + res.status + ')');
+            return res.text();
+          })
+          .then(function (csvText) {
+            const rows = parseCsv(csvText);
+            if (rows.length < 2) throw new Error('ไม่พบข้อมูลในชีต (ต้องมีแถวหัวตารางและข้อมูลอย่างน้อย 1 แถว)');
+            const headers = rows[0].map(function (h) { return h.toLowerCase(); });
+            const idx = function (name) { return headers.indexOf(name.toLowerCase()); };
+
+            const iTitle = idx('title');
+            const iUrl = idx('url');
+            if (iTitle < 0 || iUrl < 0) {
+              throw new Error('ต้องมีคอลัมน์ชื่อ title และ url ในแถวแรกของ Google Sheets');
+            }
+
+            const iCat = idx('category');
+            const iDate = idx('date');
+            const iLoc = idx('location');
+            const iCover = idx('coverurl');
+            const iDesc = idx('description');
+
+            const imported = [];
+            for (let r = 1; r < rows.length; r++) {
+              const cols = rows[r];
+              const title = cols[iTitle] || '';
+              const itemUrl = cols[iUrl] || '';
+              if (!title || !itemUrl) continue;
+              const rawCat = (iCat >= 0 ? cols[iCat] : '').toLowerCase();
+              const validCat = (rawCat === 'photo' || rawCat === 'video' || rawCat === 'event') ? rawCat : 'photo';
+              imported.push({
+                id: 'sheet_' + r + '_' + Date.now(),
+                title: title,
+                category: validCat,
+                date: iDate >= 0 ? (cols[iDate] || '') : '',
+                location: iLoc >= 0 ? (cols[iLoc] || '') : '',
+                url: itemUrl,
+                coverUrl: iCover >= 0 ? (cols[iCover] || '') : '',
+                description: iDesc >= 0 ? (cols[iDesc] || '') : ''
+              });
+            }
+
+            state.items = imported;
+            state.isSharedSession = false;
+            saveToStorage();
+            renderAll();
+            refreshShareModalData();
+            el.sheetSyncStatus.textContent = 'ซิงก์ข้อมูลจาก Google Sheets สำเร็จ (' + imported.length + ' รายการ)';
+            el.sheetSyncStatus.className = 'inline-status success';
+          })
+          .catch(function (err) {
+            el.sheetSyncStatus.textContent = 'ดึงข้อมูลไม่สำเร็จ: ' + err.message + ' (ตรวจสอบว่าได้เผยแพร่ชีตเป็น .csv แบบสาธารณะแล้ว)';
+            el.sheetSyncStatus.className = 'inline-status error';
+          })
+          .finally(function () {
+            el.btnSyncSheet.disabled = false;
+            el.btnSyncSheet.textContent = 'ดึงข้อมูลตอนนี้';
+          });
+      });
+
+      // Topbar & Filter Events
+      el.btnModeAdmin.addEventListener('click', function () {
+        state.mode = 'admin';
+        state.pendingDeleteId = null;
+        renderAll();
+      });
+
+      el.btnModePublic.addEventListener('click', function () {
+        state.mode = 'public';
+        state.pendingDeleteId = null;
+        renderAll();
+      });
+
+      el.btnAddItem.addEventListener('click', openAddModal);
+      el.btnEmptyAdd.addEventListener('click', openAddModal);
+
+      el.btnOpenShare.addEventListener('click', function () {
+        refreshShareModalData();
+        switchShareTab('tabShare');
+        openModal(el.shareModalBackdrop);
+      });
+
+      el.btnEmptyGuide.addEventListener('click', function () {
+        refreshShareModalData();
+        switchShareTab('tabHosting');
+        openModal(el.shareModalBackdrop);
+      });
+
+      el.btnSaveSharedLocal.addEventListener('click', function () {
+        state.isSharedSession = false;
+        state.mode = 'admin';
+        saveToStorage();
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        renderAll();
+      });
+
+      el.filterTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          state.filter = tab.getAttribute('data-filter');
+          el.filterTabs.forEach(function (t) {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          renderGrid();
+        });
+      });
+
+      el.searchInput.addEventListener('input', function () {
+        state.search = el.searchInput.value;
+        renderGrid();
+      });
+
+      // Card delegation
+      el.mediaGrid.addEventListener('click', function (e) {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.getAttribute('data-action');
+        const id = target.getAttribute('data-id');
+
+        if (action === 'view') {
+          openDetailModal(id);
+        } else if (action === 'qr') {
+          openQrModal(id);
+        } else if (action === 'edit') {
+          openEditModal(id);
+        } else if (action === 'delete') {
+          state.pendingDeleteId = id;
+          renderGrid();
+        } else if (action === 'cancel-delete') {
+          state.pendingDeleteId = null;
+          renderGrid();
+        } else if (action === 'confirm-delete') {
+          state.items = state.items.filter(function (x) { return x.id !== id; });
+          state.pendingDeleteId = null;
+          saveToStorage();
+          renderGrid();
+        }
+      });
+
+      function checkDirectItemHash() {
+        try {
+          const hash = window.location.hash || '';
+          if (hash.startsWith('#code=')) {
+            const code = decodeURIComponent(hash.slice('#code='.length)).trim().toUpperCase();
+            const found = state.items.find(function (x) {
+              return (x.accessCode || '').toUpperCase() === code;
+            });
+            if (found) {
+              if (state.unlockedIds.indexOf(found.id) === -1) state.unlockedIds.push(found.id);
+              renderGrid();
+              openDetailModal(found.id);
+            }
+          } else if (hash.startsWith('#item=')) {
+            const itemId = decodeURIComponent(hash.slice('#item='.length));
+            const found = state.items.find(function (x) { return x.id === itemId; });
+            if (found) {
+              openDetailModal(found.id);
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Init
+      if (!checkSharedHash()) {
+        loadFromStorage();
+      }
+      renderAll();
+      checkDirectItemHash();
+    })();
+  </script>
+</body>
+</html>
